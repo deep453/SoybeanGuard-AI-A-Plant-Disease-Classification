@@ -2,6 +2,20 @@
 
 ### Reliable Soybean Disease Recognition Across Changing Agricultural Environments
 
+
+<p align="center">
+  <a href="https://deep453.github.io/SoybeanGuard-AI-A-Plant-Disease-Classification/">
+    <img src="https://img.shields.io/badge/🚀_Explore-Interactive_Project_Presentation-2ea44f?style=for-the-badge" alt="Explore Interactive Presentation">
+  </a>
+</p>
+
+## 🌐 Interactive Project Presentation
+
+Explore the complete interactive research workspace to understand the problem, datasets, proposed AI architecture, methodology, experiments, and research roadmap.
+
+**[🚀 Open SoybeanGuard AI – Interactive Presentation](https://deep453.github.io/SoybeanGuard-AI-A-Plant-Disease-Classification/)**
+
+
 > **Research project / interactive proposal prototype.** SoybeanGuard AI
 > investigates how computer-vision models can recognise soybean leaf
 > diseases more reliably when image-acquisition conditions, cameras,
