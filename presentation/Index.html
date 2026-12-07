@@ -1,0 +1,988 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SoybeanGuard AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark forest sidebar of 12 lab menus + one spacious section at a time; every figure enlarges into a stepped viewer; ideas open as leaf-folds and click-to-grow mind maps. */
+:root{
+  --bg:#eef1e8; --surface:#fbfcf7; --surface2:#e2e9d7; --ink:#12271a; --muted:#51655a; --line:#c3cfb6;
+  --forest:#1d4a31; --accent:#2f7d3b; --accent-ink:#ffffff; --glow:rgba(63,138,58,.16);
+  --warn:#9a6414; --warn-bg:#f6ebcf; --bad:#a8402c; --bad-bg:#f6dcd4; --info:#25678c; --info-bg:#d9e9f2; --ok-bg:#dcecd3;
+  --side-bg:#0e2619; --side-ink:#dbe8d3; --side-mute:#8fa996; --side-line:#1f402d;
+  --c0:#2f7d3b; --c1:#c0782a; --c2:#3a6fb0;
+  --f-display:'Bricolage Grotesque',system-ui,sans-serif; --f-body:'Public Sans',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1810; --surface:#122619; --surface2:#1a3425; --ink:#e6eee1; --muted:#9bb2a1; --line:#264432;
+  --forest:#a8dc86; --accent:#8fd16a; --accent-ink:#0b1810; --glow:rgba(143,209,106,.16);
+  --warn:#e3b055; --warn-bg:#3a2e12; --bad:#ee8f78; --bad-bg:#3d1f18; --info:#7fbde0; --info-bg:#14303f; --ok-bg:#1c3a22;
+  --side-bg:#08140d; --c0:#8fd16a; --c1:#e8a15c; --c2:#7fb0ea; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1810; --surface:#122619; --surface2:#1a3425; --ink:#e6eee1; --muted:#9bb2a1; --line:#264432;
+  --forest:#a8dc86; --accent:#8fd16a; --accent-ink:#0b1810; --glow:rgba(143,209,106,.16);
+  --warn:#e3b055; --warn-bg:#3a2e12; --bad:#ee8f78; --bad-bg:#3d1f18; --info:#7fbde0; --info-bg:#14303f; --ok-bg:#1c3a22;
+  --side-bg:#08140d; --c0:#8fd16a; --c1:#e8a15c; --c2:#7fb0ea; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-body);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--f-display);color:var(--forest);line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:700;letter-spacing:-.02em}
+h3{font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
+h4{font-size:1.02rem;font-weight:700}
+p{margin:0}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font:500 .74rem/1.2 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+
+/* sidebar */
+.side{position:fixed;inset:0 auto 0 0;width:276px;background:var(--side-bg);color:var(--side-ink);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 24px max(14px,env(safe-area-inset-left,0px));z-index:50;display:flex;flex-direction:column;gap:16px;transition:transform .25s}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 6px}
+.brand b{font:700 1.25rem/1 var(--f-display);letter-spacing:-.01em;display:block;color:#fff}
+.brand span{font:500 .66rem/1.3 var(--f-mono);letter-spacing:.14em;color:var(--side-mute);text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:grid;grid-template-columns:30px 1fr;gap:2px 8px;text-align:left;background:none;border:0;border-radius:10px;padding:8px 10px;color:var(--side-ink)}
+.nav button .no{font:500 .74rem/1.9 var(--f-mono);color:var(--side-mute);grid-row:span 2}
+.nav button b{font:600 .94rem/1.25 var(--f-body)}
+.nav button i{font:400 .76rem/1.3 var(--f-body);font-style:normal;color:var(--side-mute)}
+.nav button:hover{background:var(--side-line)}
+.nav button.on{background:#183a28;box-shadow:inset 3px 0 0 #8fd16a}
+.nav button.on .no{color:#8fd16a}
+.sidefoot{margin-top:auto;font-size:.76rem;line-height:1.45;color:var(--side-mute);padding:10px 8px;border-top:1px solid var(--side-line)}
+
+/* top bar + main */
+.main{margin-left:276px;min-height:100vh}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .crumb{flex:1;min-width:0;font:500 .8rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--forest);background:transparent;color:var(--forest);border-radius:999px;padding:7px 16px;font-weight:600;font-size:.9rem;line-height:1.2;transition:background .15s,color .15s}
+.btn:hover{background:var(--forest);color:var(--bg)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.solid:hover{filter:brightness(1.08);background:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:5px 12px;font-size:.82rem}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.menuBtn{display:none}
+.wrap{max-width:1180px;margin:0 auto;padding:36px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+.sec{display:flex;flex-direction:column;gap:30px}
+.sec[hidden]{display:none}
+.sechead{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.sechead .lede{font-size:1.14rem;color:var(--muted)}
+.sec>.block,.block{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.split.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:820px){.split,.split.even{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.card.flat{background:transparent}
+.tile{background:var(--surface2);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font:700 1.9rem/1.1 var(--f-display);color:var(--forest);font-variant-numeric:tabular-nums}
+.hint{font:500 .78rem/1.4 var(--f-mono);color:var(--muted);display:flex;gap:8px;align-items:center}
+.hint::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+
+/* badges + callouts */
+.badge{display:inline-flex;align-items:center;gap:6px;font:500 .68rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.b-concept{background:var(--info-bg);color:var(--info)}
+.b-illus{background:var(--warn-bg);color:var(--warn)}
+.b-pending{background:var(--surface2);color:var(--muted)}
+.b-ok{background:var(--ok-bg);color:var(--accent)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}
+.callout{border-radius:12px;padding:14px 16px;display:flex;gap:12px;font-size:.95rem;min-width:0}
+.callout>div{min-width:0}
+.callout.note{background:var(--info-bg)}
+.callout.warn{background:var(--warn-bg)}
+.callout.key{background:var(--ok-bg)}
+.callout b{color:var(--forest)}
+.quote{font:500 1.28rem/1.4 var(--f-display);color:var(--forest);border-left:4px solid var(--accent);padding:4px 0 4px 18px;max-width:780px}
+
+/* tabs & chips */
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:500;font-size:.9rem;line-height:1.3;transition:all .15s}
+.tabs button:hover,.chip:hover{border-color:var(--accent)}
+.tabs button.on,.chip.on{background:var(--forest);border-color:var(--forest);color:var(--bg)}
+.panels>[data-p]{display:none}
+.panels>[data-p].on{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* leaf-fold */
+.fold{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fold+.fold{margin-top:8px}
+.fold-h{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:14px 16px;text-align:left}
+.fold-h:hover{background:var(--glow)}
+.fold-t{flex:1;min-width:0;font:600 1.02rem/1.35 var(--f-body)}
+.leafico{width:22px;height:22px;flex:none;color:var(--accent);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.fold.open .leafico{transform:rotate(-38deg) scale(1.12)}
+.chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s;flex:none;margin-right:4px}
+.fold.open .chev{transform:rotate(-135deg)}
+.fold-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.fold.open .fold-b{grid-template-rows:1fr}
+.fold-i{overflow:hidden;min-height:0}
+.fold-i>div{padding:2px 18px 18px 50px;display:flex;flex-direction:column;gap:12px}
+@media (max-width:560px){.fold-i>div{padding-left:18px}}
+ul.dots{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+ul.dots li{padding-left:20px;position:relative}
+ul.dots li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50% 0 50% 0;background:var(--accent)}
+
+/* mind map */
+.mmwrap{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mmscroll{overflow-x:auto;padding:10px 4px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.mm,.mm ul{list-style:none;margin:0;padding:0}
+.mm li{display:flex;align-items:center;position:relative}
+.mm li>ul{display:none;flex-direction:column;position:relative;padding-left:26px}
+.mm li.open>ul{display:flex;animation:rise .3s ease}
+.mm li.open>ul::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--line)}
+.mm li>ul>li{padding:4px 0 4px 26px}
+.mm li>ul>li::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--line)}
+.mm li>ul>li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--line)}
+.mm li>ul>li:first-child::after{top:50%}
+.mm li>ul>li:last-child::after{bottom:50%}
+.mm li>ul>li:only-child::after{display:none}
+.mm-n{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;font-weight:600;font-size:.88rem;line-height:1.3;text-align:left;width:max-content;max-width:210px;transition:all .15s}
+.mm-n:hover{border-color:var(--accent);background:var(--glow)}
+.mm-n.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.mm-n .pm{font:500 .9rem/1 var(--f-mono);color:var(--accent);flex:none}
+.mm>li>.mm-n{background:var(--forest);color:var(--bg);border-color:var(--forest);font-family:var(--f-display);font-size:1.02rem;padding:12px 16px}
+.mm>li>.mm-n .pm{color:var(--bg)}
+.mm-note{background:var(--surface2);border-radius:12px;padding:12px 16px;font-size:.95rem;min-height:3.4em}
+.mm-note b{color:var(--forest)}
+
+/* zoomable figures */
+.fig{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.fig svg{display:block;width:100%;height:auto}
+.fig[data-zoom]{cursor:zoom-in}
+.fig .zoombadge{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;font:500 .68rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;background:var(--forest);color:var(--bg);padding:6px 10px;border-radius:999px;pointer-events:none;opacity:.88}
+.fig:hover .zoombadge{opacity:1}
+.fig figcaption,.cap{font-size:.84rem;color:var(--muted);margin-top:8px}
+.art{background:radial-gradient(120% 90% at 50% 0%,#e8f3df 0%,#cfe3c0 100%)}
+:root[data-theme="dark"] .art{background:radial-gradient(120% 90% at 50% 0%,#24402c 0%,#16301f 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .art{background:radial-gradient(120% 90% at 50% 0%,#24402c 0%,#16301f 100%)}}
+.thumb{background:#d8e8cc;border-radius:10px;overflow:hidden}
+:root[data-theme="dark"] .thumb{background:#25402e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thumb{background:#25402e}}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(4,12,8,.9);display:none;z-index:100;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));grid-template-rows:auto minmax(0,1fr) auto;gap:14px;color:#e6eee1}
+.lb.on{display:grid;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lb-top h3{color:#fff;font-size:1.25rem;flex:1;min-width:0}
+.lb-dots{display:flex;gap:6px}
+.lb-dots button{width:30px;height:30px;border-radius:50%;border:1.5px solid #4a6a56;background:none;color:#cfe2c8;font:500 .78rem/1 var(--f-mono)}
+.lb-dots button.on{background:#8fd16a;border-color:#8fd16a;color:#0b1810}
+.lb-stage{min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+.lb-card{background:var(--surface);border-radius:16px;padding:14px;max-width:min(100%,860px);width:100%;animation:zoomin .3s cubic-bezier(.2,.9,.3,1.1);color:var(--ink)}
+@keyframes zoomin{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+.lb-card svg{display:block;width:100%;height:auto;max-height:56vh}
+.lb-bottom{display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:860px;width:100%;margin:0 auto}
+.lb-bottom p{flex:1;min-width:220px;color:#cfe2c8;font-size:.98rem}
+.lb .btn{border-color:#8fd16a;color:#cfe8bf}
+.lb .btn:hover{background:#8fd16a;color:#0b1810}
+.lb .btn.solid{background:#8fd16a;color:#0b1810}
+
+/* plant stage */
+.stepper{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stepper button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;font-weight:600;font-size:.9rem;text-align:left}
+.stepper button .n{font:500 .72rem/1 var(--f-mono);width:22px;height:22px;border-radius:50%;background:var(--surface2);display:grid;place-items:center}
+.stepper button.on{border-color:var(--accent);background:var(--glow)}
+.stepper button.on .n,.stepper button.done .n{background:var(--accent);color:var(--accent-ink)}
+.stepper .arr{color:var(--muted)}
+.stage-in{animation:stagein .55s cubic-bezier(.2,.8,.2,1);transform-origin:var(--ox,50%) var(--oy,50%)}
+@keyframes stagein{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
+.hot{cursor:pointer}
+.hot:focus-visible{outline:none}
+.hot .glow{opacity:0;transition:opacity .2s}
+.hot:hover .glow,.hot:focus-visible .glow,.hot.sel .glow{opacity:1}
+.pulse{fill:none;stroke:#fff;stroke-width:2.5;animation:pulse 2s ease-out infinite;pointer-events:none;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(.5);opacity:.95}100%{transform:scale(1.6);opacity:0}}
+.lflt{cursor:pointer;transition:filter .2s}
+.lflt:hover{filter:drop-shadow(0 0 7px rgba(255,255,255,.9))}
+.tag{cursor:pointer}
+.tag circle{fill:#fff;stroke:#12271a;stroke-width:2}
+.tag text{font:700 12px var(--f-mono);fill:#12271a;text-anchor:middle;dominant-baseline:central}
+.opt{display:flex;gap:8px;align-items:center;font-size:.9rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:inherit;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px}
+.bar{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;font-size:.9rem}
+.bar .t{height:12px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar b{font:500 .85rem var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.pattern{background:repeating-linear-gradient(45deg,var(--surface2) 0 6px,var(--line) 6px 8px)!important}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow>button{flex:1 1 130px;min-width:0;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;position:relative;display:flex;flex-direction:column;gap:3px}
+.flow>button b{font:600 .9rem/1.25 var(--f-body)}
+.flow>button span{font:500 .7rem/1 var(--f-mono);color:var(--muted)}
+.flow>button.on{border-color:var(--accent);background:var(--glow)}
+.flow>button.past{background:var(--surface2)}
+.flow>button:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:8px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:translateY(-50%) rotate(45deg);z-index:2}
+@media (max-width:700px){.flow>button::after{display:none}}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:500 .72rem/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--surface2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--glow)}
+tr.on td{background:var(--glow)}
+
+/* scatter */
+.sc{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.sc .ax{stroke:var(--line);stroke-width:1}
+.sc text{fill:var(--muted);font:500 10px var(--f-mono)}
+.sc circle.s{stroke:var(--surface);stroke-width:1.2}
+.sc .t{fill:none;stroke-width:2;transition:transform 1s cubic-bezier(.3,.8,.3,1)}
+.c0f{fill:var(--c0)}.c1f{fill:var(--c1)}.c2f{fill:var(--c2)}
+.c0s{stroke:var(--c0)}.c1s{stroke:var(--c1)}.c2s{stroke:var(--c2)}
+
+/* gantt */
+.gantt{display:grid;grid-template-columns:150px repeat(9,minmax(34px,1fr));gap:4px 3px;min-width:560px;font-size:.84rem}
+.gantt .mh{font:500 .68rem/1 var(--f-mono);color:var(--muted);text-align:center;padding:4px 0}
+.gantt .pl{font:500 .78rem/1.2 var(--f-mono);padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .gb{border:0;border-radius:8px;height:30px;background:var(--forest);color:var(--bg);font:500 .72rem/1 var(--f-mono);padding:0 8px;text-align:left;overflow:hidden;white-space:nowrap}
+.gantt .gb.done{background:var(--accent)}
+.gantt .gb.sel{outline:3px solid var(--warn);outline-offset:1px}
+
+.sceneBox{position:relative;border-radius:12px;overflow:hidden}
+.sceneBox>svg{display:block;width:100%;height:auto}
+.donut{width:150px;height:150px;border-radius:50%;flex:none}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+@media (max-width:960px){
+  .side{transform:translateX(-100%)}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  .main{margin-left:0}
+  .menuBtn{display:inline-flex}
+}
+.present .side{transform:translateX(-100%)}
+.present .main{margin-left:0}
+.present .wrap{max-width:1320px}
+.present .menuBtn{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<aside class="side" id="side" aria-label="Research menus">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#8fd16a"/><path d="M20 7c7 4 10 12 0 26C10 19 13 11 20 7z" fill="#0e2619"/><path d="M20 10v21" stroke="#8fd16a" stroke-width="1.6"/></svg>
+    <div><b>SoybeanGuard AI</b><span>Research laboratory</span></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sidefoot">A research proposal and execution workspace. Not a validated diagnostic product. Figures are schematic illustrations until real data replaces them.</div>
+</aside>
+
+<div class="main">
+  <div class="top">
+    <button class="btn sm menuBtn" id="menuBtn" aria-label="Open menu">Menu</button>
+    <div class="crumb" id="crumb"></div>
+    <button class="btn sm" id="presentBtn" title="Hide the sidebar and walk through with arrow keys">Present</button>
+    <button class="btn sm" id="themeBtn" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <main class="wrap" id="wrap"></main>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+  <div class="lb-top"><h3 id="lbTitle"></h3><div class="lb-dots" id="lbDots"></div><button class="btn sm" id="lbClose">Close</button></div>
+  <div class="lb-stage"><div class="lb-card" id="lbCard"></div></div>
+  <div class="lb-bottom"><button class="btn sm" id="lbPrev">Back</button><p id="lbText"></p><button class="btn sm solid" id="lbNext">Next step</button></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="fEdge" x="0" y="0" width="100%" height="100%"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/></filter>
+    <filter id="fRed" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
+    <filter id="fGreen" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 1 0"/></filter>
+    <filter id="fLesion" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="1.6 -1.2 0 0 0  1.6 -1.2 0 0 0  1.6 -1.2 0 0 0  0 0 0 1 0"/></filter>
+    <filter id="fNoise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept=".22"/></feComponentTransfer></filter>
+  </defs>
+</svg>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('sg:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sg:'+k,JSON.stringify(v))}catch(e){}}};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const badge=(k,t)=>`<span class="badge b-${k}">${t}</span>`;
+const B={concept:()=>badge('concept','Conceptual'),illus:()=>badge('illus','Illustrative'),pending:()=>badge('pending','Pending real data'),measured:()=>badge('ok','Measured')};
+const callout=(k,t)=>`<div class="callout ${k}"><div>${t}</div></div>`;
+const LEAFICO='<svg class="leafico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C18 6 20 13 12 22 4 13 6 6 12 2z"/><path d="M12 6v14" stroke="var(--surface)" stroke-width="1.4" fill="none"/></svg>';
+const fold=(title,body,open=false,tag='')=>`<div class="fold${open?' open':''}"><button class="fold-h" aria-expanded="${open}">${LEAFICO}<span class="fold-t">${title}</span>${tag}<span class="chev"></span></button><div class="fold-b"><div class="fold-i"><div>${body}</div></div></div></div>`;
+const ul=a=>`<ul class="dots">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const tabs=(items,first=0)=>`<div class="tabwrap"><div class="tabs" role="tablist">${items.map((t,i)=>`<button data-t="${t.id}" class="${i===first?'on':''}" role="tab">${t.label}</button>`).join('')}</div><div class="panels" style="margin-top:16px">${items.map((t,i)=>`<div data-p="${t.id}" class="${i===first?'on':''}">${t.body}</div>`).join('')}</div></div>`;
+const tbl=(head,rows,cls='')=>`<div class="tw"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${cls}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function mm(tree){
+  const li=(n,d)=>`<li class="${n.open?'open':''}"><button class="mm-n" data-note="${esc(n.note||'')}">${esc(n.l)}${n.c?'<span class="pm">'+(n.open?'−':'+')+'</span>':''}</button>${n.c?'<ul>'+n.c.map(x=>li(x,d+1)).join('')+'</ul>':''}</li>`;
+  return `<div class="mmwrap"><div class="mmscroll"><ul class="mm">${li(tree,0)}</ul></div><div class="mm-note"><span class="muted">Click any box. Boxes with + open into more detail, and every box explains itself here.</span></div></div>`;
+}
+const Z={}; // lightbox registry: key -> () => [{t,html,text}]
+const fig=(svg,key,cap='',cls='art')=>`<figure class="fig ${cls}" ${key?`data-zoom="${key}" tabindex="0" role="button" aria-label="Enlarge figure"`:''} style="margin:0">${key?'<span class="zoombadge">Enlarge</span>':''}${svg}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+
+/* ---------- drawing engine (schematic art, drawn in code) ---------- */
+let UID=0;
+function rnd(seed){let s=Math.floor(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const LEAF='M100 8 C 152 32 190 112 100 232 C 10 112 48 32 100 8 Z';
+const halfW=y=>{const t=clamp((y-8)/224,0,1);return 74*Math.pow(Math.sin(Math.PI*t),.75)*(1-.12*t)};
+function pts(n,seed,m=.78){const r=rnd(seed),a=[];let g=0;while(a.length<n&&g++<n*50){const y=28+r()*190,hw=halfW(y)*m,x=100+(r()*2-1)*hw;a.push([x,y,r()])}return a}
+function poly(x,y,rad,r,k=7){let p='';for(let i=0;i<k;i++){const a=i/k*Math.PI*2,q=rad*(.6+r()*.7);p+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return p+'Z'}
+function leafG(type,sev=.6,seed=7,o={}){
+  const id='lf'+(++UID),R=rnd(seed+3),n=(a,b)=>Math.round(a+(b-a)*sev);let L='',C=[];
+  switch(type){
+    case 'frogeye':pts(n(3,13),seed).forEach(([x,y,r])=>{const rad=4.5+r*6+sev*3;L+=`<circle cx="${x}" cy="${y}" r="${rad+2.4}" fill="#6a2c22"/><circle cx="${x}" cy="${y}" r="${rad}" fill="#cdb98d"/><circle cx="${x}" cy="${y}" r="${rad*.4}" fill="#e6dab6" opacity=".75"/>`;C.push([x,y,rad+5])});break;
+    case 'target':pts(n(2,9),seed).forEach(([x,y,r])=>{const rad=6+r*7+sev*3;L+=`<circle cx="${x}" cy="${y}" r="${rad+5}" fill="#d9d450" opacity=".5"/><circle cx="${x}" cy="${y}" r="${rad}" fill="#b98b5a"/><circle cx="${x}" cy="${y}" r="${rad*.7}" fill="none" stroke="#6b4423" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${rad*.42}" fill="none" stroke="#6b4423" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${rad*.15}" fill="#6b4423"/>`;C.push([x,y,rad+6])});break;
+    case 'bacterial_blight':pts(n(5,22),seed).forEach(([x,y,r])=>{const rad=3.5+r*5+sev*2;L+=`<circle cx="${x}" cy="${y}" r="${rad+6}" fill="#d6d24a" opacity=".5"/><path d="${poly(x,y,rad,R)}" fill="#4a2f17"/><path d="${poly(x,y,rad*.55,R)}" fill="#24150a" opacity=".7"/>`;C.push([x,y,rad+6])});break;
+    case 'pustule':pts(n(12,48),seed,.85).forEach(([x,y,r])=>{const rad=1.8+r*2;L+=`<circle cx="${x}" cy="${y}" r="${rad+4.5}" fill="#cfd45a" opacity=".5"/><circle cx="${x}" cy="${y}" r="${rad+1}" fill="#b5b34a"/><circle cx="${x}" cy="${y}" r="${rad}" fill="#efeab4"/>`;C.push([x,y,rad+5])});break;
+    case 'brown_spot':pts(n(8,40),seed,.85).forEach(([x,y,r])=>{const rad=2+r*4.2;L+=`<path d="${poly(x,y,rad,R,6)}" fill="#7a4a22" opacity=".95"/><path d="${poly(x,y,rad*1.9,R,6)}" fill="#b8861f" opacity=".22"/>`;C.push([x,y,rad+4])});break;
+    case 'downy':pts(n(3,8),seed,.7).forEach(([x,y,r])=>{const rad=10+r*14+sev*8;L+=`<path d="${poly(x,y,rad,R,9)}" fill="#cbd56c" opacity=".78"/><path d="${poly(x,y,rad*.5,R,7)}" fill="#a9b24a" opacity=".5"/>`;C.push([x,y,rad])});break;
+    case 'rust':L+=`<ellipse cx="100" cy="125" rx="90" ry="120" fill="#d8d04a" opacity="${.1+sev*.22}"/>`;pts(n(30,130),seed,.9).forEach(([x,y,r],i)=>{const rad=1+r*1.7;L+=`<circle cx="${x}" cy="${y}" r="${rad+2}" fill="#c9a24a" opacity=".55"/><circle cx="${x}" cy="${y}" r="${rad}" fill="#8a4a2b"/>`;if(i<5)C.push([x,y,10])});break;
+    case 'mosaic':pts(n(14,34),seed,.9).forEach(([x,y,r],i)=>{const rad=9+r*13;L+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${i%2?'#a3d474':'#1f5a2a'}" opacity="${i%2?.62:.5}"/>`;if(i<4)C.push([x,y,rad])});C.push([100,125,40]);break;
+    case 'potassium':L+=`<path d="${LEAF}" fill="none" stroke="#d9cb3f" stroke-width="${10+sev*38}" opacity=".92"/><path d="${LEAF}" fill="none" stroke="#7b5a22" stroke-width="${3+sev*10}" opacity=".75" stroke-dasharray="${14+sev*30} ${22-sev*12}"/>`;C.push([32,125,26],[168,125,26],[100,28,22]);break;
+  }
+  const g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9c44"/><stop offset="1" stop-color="#2c702e"/></linearGradient><clipPath id="c${id}"><path d="${LEAF}"/></clipPath></defs>
+<path d="${LEAF}" fill="url(#g${id})"/>
+<g stroke="#c4e5a4" stroke-opacity=".5" fill="none" stroke-width="1.4"><path d="M100 10V230" stroke-width="2.6" stroke-opacity=".8"/>${[1,2,3,4,5,6].map(i=>{const y=34+i*27,w=halfW(y+26)*.92;return `<path d="M100 ${y}Q${100-w*.5} ${y+8} ${100-w} ${y+30}"/><path d="M100 ${y}Q${100+w*.5} ${y+8} ${100+w} ${y+30}"/>`}).join('')}</g>
+<g clip-path="url(#c${id})">${L}</g><path d="${LEAF}" fill="none" stroke="#1d5326" stroke-width="2"/>`;
+  return {g,C,id};
+}
+const leafSVG=(type,sev,seed,extra='')=>`<svg viewBox="-6 0 212 240" role="img" aria-label="Schematic ${type} soybean leaflet">${leafG(type,sev,seed).g}${extra}</svg>`;
+/* trifoliate leaf; petiole base at (230,430) */
+function triG(types,sev,seed,hot){
+  const mk=(i,t)=>{const lf=leafG(t,sev,seed+i*11);return {lf,t:i};};
+  const defs=[
+    {tr:'translate(230 244) scale(.86) translate(-100 -232)'},
+    {tr:'translate(230 254) rotate(-66) scale(.76) translate(-100 -232)'},
+    {tr:'translate(230 254) rotate(66) scale(.76) translate(-100 -232)'}];
+  const L=defs.map((d,i)=>{const lf=leafG(types[i]||types[0],sev,seed+i*11);return `<g class="lflt" data-leaflet="${i}" tabindex="0" role="button" aria-label="Leaflet ${i+1}" transform="${d.tr}">${lf.g}</g>`}).join('');
+  return `<path d="M230 432 L230 256" stroke="#4d7f35" stroke-width="7" stroke-linecap="round"/><path d="M230 262 L230 246" stroke="#4d7f35" stroke-width="5"/>${L}<circle cx="230" cy="256" r="6" fill="#3b6a2a"/>`;
+}
+/* the whole plant */
+const PLANT_LEAVES=[
+  {id:'leaf-a',x:210,y:370,r:-58,s:.33,dis:'frogeye',seed:21},
+  {id:'leaf-b',x:210,y:300,r:60,s:.33,dis:'brown_spot',seed:34},
+  {id:'leaf-c',x:210,y:230,r:-50,s:.3,dis:'healthy',seed:45},
+  {id:'leaf-d',x:210,y:158,r:14,s:.28,dis:'healthy',seed:58}];
+function plantSVG(sel){
+  const leaves=PLANT_LEAVES.map(l=>{
+    const cx=l.x+260*l.s*Math.sin(l.r*Math.PI/180),cy=l.y-260*l.s*Math.cos(l.r*Math.PI/180);
+    return `<g class="hot ${sel===l.id?'sel':''}" data-part="${l.id}" tabindex="0" role="button" aria-label="${l.id.replace('leaf-','Leaf ').toUpperCase()}"><g transform="translate(${l.x} ${l.y}) rotate(${l.r}) scale(${l.s}) translate(-230 -430)">${triG([l.dis],.62,l.seed)}</g><ellipse class="glow" cx="${cx}" cy="${cy}" rx="62" ry="62" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle class="pulse" cx="${cx}" cy="${cy}" r="34"/></g>`}).join('');
+  const pod=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 C 6 -10 10 -34 5 -52 C -2 -56 -9 -40 -7 -22 C -6 -10 -4 -4 0 0Z" fill="#9ab55a" stroke="#6f8c3a" stroke-width="1.5"/><g fill="#7a9740"><circle cx="0" cy="-14" r="3"/><circle cx="0" cy="-27" r="3"/><circle cx="-1" cy="-40" r="3"/></g></g>`;
+  return `<svg viewBox="0 0 420 640" role="img" aria-label="Schematic soybean plant with clickable parts">
+<defs><pattern id="soilp" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.4" fill="#4a3320" opacity=".5"/><circle cx="10" cy="10" r="1.1" fill="#4a3320" opacity=".4"/></pattern></defs>
+<rect x="0" y="470" width="420" height="170" fill="#8a6a46" opacity=".5"/><rect x="0" y="470" width="420" height="170" fill="url(#soilp)"/><path d="M0 470H420" stroke="#5a4129" stroke-width="3"/>
+<text x="12" y="492" font-family="monospace" font-size="11" fill="#3a2a18" opacity=".8">SOIL LINE</text>
+<g class="hot" data-part="roots" tabindex="0" role="button" aria-label="Roots and nodules"><g fill="none" stroke="#e9d8b4" stroke-linecap="round"><path d="M210 470C207 520 213 570 204 628" stroke-width="7"/><path d="M209 505C170 515 140 540 118 585" stroke-width="4"/><path d="M211 520C250 530 285 552 305 600" stroke-width="4"/><path d="M208 560C180 575 168 600 160 625" stroke-width="3"/><path d="M212 570C236 582 250 604 258 628" stroke-width="3"/></g><g fill="#e79a8a" stroke="#b4604f"><circle cx="150" cy="534" r="6"/><circle cx="138" cy="552" r="5"/><circle cx="271" cy="549" r="6"/><circle cx="288" cy="570" r="5"/><circle cx="188" cy="578" r="5"/><circle cx="244" cy="590" r="5"/></g><ellipse class="glow" cx="210" cy="560" rx="105" ry="82" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle class="pulse" cx="145" cy="543" r="16"/></g>
+<g class="hot" data-part="stem" tabindex="0" role="button" aria-label="Main stem"><path d="M210 470C204 380 218 260 208 150" stroke="#5f9140" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M208 150C208 128 214 110 220 96" stroke="#6ba34a" stroke-width="6" fill="none" stroke-linecap="round"/><path class="glow" d="M210 470C204 380 218 260 208 150" stroke="#fff" stroke-width="18" stroke-opacity=".5" fill="none" stroke-linecap="round"/><circle class="pulse" cx="212" cy="420" r="16"/></g>
+${leaves}
+<g class="hot" data-part="pods" tabindex="0" role="button" aria-label="Pods">${pod(222,352,24)}${pod(226,350,48)}${pod(218,356,6)}<ellipse class="glow" cx="236" cy="322" rx="38" ry="40" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle class="pulse" cx="240" cy="320" r="18"/></g>
+<g class="hot" data-part="flower" tabindex="0" role="button" aria-label="Flowers"><g fill="#b57bd6" stroke="#7d4a9c" stroke-width="1.5"><circle cx="232" cy="222" r="7"/><circle cx="240" cy="214" r="6"/><circle cx="226" cy="212" r="6"/><circle cx="196" cy="268" r="7"/><circle cx="188" cy="260" r="6"/></g><ellipse class="glow" cx="224" cy="218" rx="30" ry="26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle class="pulse" cx="232" cy="216" r="14"/></g>
+</svg>`;
+}
+/* anatomy diagram of one trifoliate leaf */
+function triSVG(dis,sev,seed,withTags=false,sel=null){
+  const AN={blade:[204,176],midrib:[230,140],veins:[262,128],margin:[292,150],petiole:[230,370]};
+  const tags=withTags?Object.entries(AN).map(([k,[x,y]],i)=>`<g class="tag ${sel===k?'sel':''}" data-anat="${k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${k}"><circle r="13"/><text>${i+1}</text></g>`).join(''):'';
+  return `<svg viewBox="0 0 460 440" role="img" aria-label="Schematic trifoliate soybean leaf">${triG([dis],sev,seed)}${tags}</svg>`;
+}
+const TRI_ANAT={
+  blade:['Leaflet blade','The flat green surface where light is captured. Disease lesions appear here, so this is the area the camera sees and the model classifies.'],
+  midrib:['Midrib','The central vein carrying water and sugars. Lesions often avoid or follow it, which gives the AI a useful reference line.'],
+  veins:['Lateral veins','Smaller veins branching from the midrib. Angular lesions (bacterial blight) are often bounded by them, rounder ones (frogeye) are not.'],
+  margin:['Margin','The leaf edge. Nutrient deficiencies such as potassium show up here first as yellowing and scorching.'],
+  petiole:['Petiole','The stalk joining the leaf to the stem. Soybean leaves are trifoliate: three leaflets on one petiole. Datasets usually photograph one leaflet or the whole leaf.']};
+
+/* ---------- disease knowledge base ---------- */
+const DIS=[
+{id:'healthy',name:'Healthy leaf',cat:'Reference',path:'None',sym:['Even green blade','Clean, intact margin','No isolated spots or patches'],look:['Even colour across the blade','Clean margin','No lesion boundaries'],sim:['potassium','mosaic'],feat:'Smooth colour and texture with no lesion edges. Anchors the "no disease" class.',key:'No lesions, no colour pattern',ds:'In ASDID and SoyNet (counts to verify after download).',st:'asdid'},
+{id:'bacterial_blight',name:'Bacterial blight',cat:'Bacterial',path:'Pseudomonas savastanoi pv. glycinea',sym:['Small angular, water-soaked spots','Spots turn dark brown to black','Yellow halo around each spot','Spots can merge and the tissue may tear'],look:['Dark angular centres','Yellow halo around them','Merged patches with torn edges'],sim:['pustule','brown_spot'],feat:'Sharp dark-to-green boundaries, angular outlines, yellow ring around the lesion.',key:'Angular, dark, water-soaked spots with yellow halo; no raised pustule',ds:'Listed in ASDID (verify count). Not a class in SoyNet, which is binary.',st:'asdid'},
+{id:'pustule',name:'Bacterial pustule',cat:'Bacterial',path:'Xanthomonas axonopodis pv. glycines',sym:['Small pale-green spots with yellow-green halo','Raised pustule at the centre, often on the underside','Spots can merge into dead irregular areas'],look:['Tiny pale centre dot','Yellow-green halo','Many small spots, not a few large ones'],sim:['bacterial_blight','rust'],feat:'Many small, similar-sized spots with a bright pale centre and soft yellow ring.',key:'Tiny raised pale pustule at the spot centre',ds:'Not among ASDID categories. Awaiting a labelled source.',st:'await'},
+{id:'brown_spot',name:'Brown spot',cat:'Fungal',path:'Septoria glycines',sym:['Small irregular dark-brown spots','Usually starts on lower, older leaves','Leaves may yellow and drop early'],look:['Irregular, not round, outlines','Lower leaves first','Spots scattered, without rings'],sim:['frogeye','bacterial_blight'],feat:'Irregular dark blotches with no clear tan centre or ring structure.',key:'Small irregular dark-brown spots on lower leaves',ds:'Not among ASDID categories. Awaiting a labelled source.',st:'await'},
+{id:'downy',name:'Downy mildew',cat:'Oomycete',path:'Peronospora manshurica',sym:['Pale green to yellow patches on the upper surface','Grey fuzzy growth underneath in humid weather','Patches can turn brown with age'],look:['Pale patches with soft edges','Patches stay between veins','Check the underside for fuzz'],sim:['mosaic','potassium'],feat:'Large soft-edged colour change instead of sharp dark spots.',key:'Irregular pale patches; fuzzy growth on the underside',ds:'Listed in ASDID (verify count).',st:'asdid'},
+{id:'rust',name:'Soybean rust',cat:'Fungal',path:'Phakopsora pachyrhizi',sym:['Tiny tan to reddish-brown lesions','Small pustules, mostly on the underside','Starts in the lower canopy','Yellowing and early leaf drop'],look:['Very small lesions, many of them','Reddish-brown colour','Overall yellowing'],sim:['pustule','brown_spot'],feat:'Dense fine-grained texture of tiny dots. Needs enough image resolution to resolve them.',key:'Many tiny pustules, far smaller than frogeye lesions',ds:'Listed in ASDID (verify count).',st:'asdid'},
+{id:'mosaic',name:'Soybean mosaic',cat:'Viral',path:'Soybean mosaic virus',sym:['Mottled light and dark green pattern','Puckering or curling of the blade','Plant stunting','Spread by aphids and infected seed'],look:['Mottling instead of distinct spots','Surface puckering','Distorted shape'],sim:['downy','potassium'],feat:'Low-contrast mottled texture and shape distortion. Colour-only cues are weak here.',key:'Mottling and distortion rather than distinct spots',ds:'Not among ASDID categories. Awaiting a labelled source.',st:'await'},
+{id:'frogeye',name:'Frogeye leaf spot',cat:'Fungal',path:'Cercospora sojina',sym:['Circular or angular lesions','Gray or tan centres','Dark reddish-brown margins','Symptoms vary with disease stage'],look:['Gray or tan centre','Dark reddish-brown ring','Roughly round outline'],sim:['brown_spot','target'],feat:'Strong centre-versus-ring contrast and round lesion shape.',key:'Gray/tan centre ringed by a dark red-brown margin',ds:'Listed in ASDID (verify count).',st:'asdid'},
+{id:'target',name:'Target spot',cat:'Fungal',path:'Corynespora cassiicola',sym:['Tan-brown lesions with concentric rings','Yellow halo','Can look like frogeye'],look:['Concentric rings inside the lesion','Yellow halo','Larger lesions than brown spot'],sim:['frogeye','brown_spot'],feat:'Ring-within-ring texture that frogeye lacks.',key:'Concentric rings inside the lesion',ds:'Listed in ASDID (verify count).',st:'asdid'},
+{id:'potassium',name:'Potassium deficiency',cat:'Nutrient',path:'Not a pathogen',sym:['Yellowing along the leaf margin','Edges turn brown and scorched','Often begins on older leaves'],look:['Yellow starts at the margin','No isolated spots','Scorched edges'],sim:['downy','mosaic'],feat:'Colour gradient from margin inward instead of spots. Kept separate from diseases on purpose.',key:'Yellowing begins at the margin, no pathogen lesions',ds:'Listed in ASDID (verify count).',st:'asdid'}];
+const D=Object.fromEntries(DIS.map(d=>[d.id,d]));
+const STAT={asdid:badge('ok','In ASDID, to verify'),await:badge('pending','Awaiting data')};
+const dthumb=(id,sev=.6,seed=9)=>leafSVG(id,sev,seed);
+
+function probs(id,sev){
+  const sims=D[id].sim.slice(),ids=[id,...sims];if(id!=='healthy'&&!ids.includes('healthy'))ids.push('healthy');
+  const p0=id==='healthy'?.9:clamp(.5+.42*sev,.5,.93),rest=1-p0,w=[.5,.3,.2].slice(0,ids.length-1),sw=w.reduce((a,b)=>a+b,0);
+  return ids.map((k,i)=>[k,i?rest*w[i-1]/sw:p0]);
+}
+
+/* ---------- core interactions ---------- */
+document.addEventListener('click',e=>{
+  const fh=e.target.closest('.fold-h');if(fh){const f=fh.parentElement;f.classList.toggle('open');fh.setAttribute('aria-expanded',f.classList.contains('open'));return}
+  const tb=e.target.closest('.tabs>button');if(tb){const w=tb.closest('.tabwrap');$$(':scope>.tabs>button',w).forEach(b=>b.classList.toggle('on',b===tb));$$(':scope>.panels>[data-p]',w).forEach(p=>p.classList.toggle('on',p.dataset.p===tb.dataset.t));return}
+  const mn=e.target.closest('.mm-n');if(mn){const li=mn.parentElement,w=mn.closest('.mmwrap');
+    if(li.querySelector(':scope>ul')){li.classList.toggle('open');const pm=mn.querySelector('.pm');if(pm)pm.textContent=li.classList.contains('open')?'−':'+'}
+    $$('.mm-n.sel',w).forEach(x=>x.classList.remove('sel'));mn.classList.add('sel');
+    $('.mm-note',w).innerHTML=`<b>${mn.firstChild.textContent}.</b> ${mn.dataset.note||''}`;return}
+  const zm=e.target.closest('[data-zoom]');if(zm&&!e.target.closest('.hot,.lflt,.tag,button,a,input,select,label,[data-nozoom]')){openLB(zm.dataset.zoom);return}
+  const hp=e.target.closest('[data-part]');if(hp&&!hp.closest('#plRoot')){goto('plant');return}
+  const go=e.target.closest('[data-go]');if(go){goto(go.dataset.go);return}
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hot,.lflt,.tag,.fig[data-zoom]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+
+/* lightbox with next-step walk-through */
+const LB={items:[],i:0};
+function openLB(key,start=0){LB.items=Z[key]();LB.i=start;$('#lb').classList.add('on');renderLB();$('#lbNext').focus()}
+function closeLB(){$('#lb').classList.remove('on')}
+function renderLB(){
+  const it=LB.items[LB.i],n=LB.items.length;
+  $('#lbTitle').textContent=it.t;$('#lbCard').innerHTML=it.html;$('#lbText').textContent=it.text||'';
+  $('#lbDots').innerHTML=n>1?LB.items.map((x,i)=>`<button class="${i===LB.i?'on':''}" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join(''):'';
+  $('#lbPrev').hidden=LB.i===0;$('#lbNext').hidden=n===1;
+  $('#lbNext').textContent=LB.i===n-1?'Start over':'Next step';
+}
+$('#lbClose').onclick=closeLB;
+$('#lbPrev').onclick=()=>{LB.i=Math.max(0,LB.i-1);renderLB()};
+$('#lbNext').onclick=()=>{LB.i=(LB.i+1)%LB.items.length;renderLB()};
+$('#lbDots').onclick=e=>{const b=e.target.closest('[data-i]');if(b){LB.i=+b.dataset.i;renderLB()}};
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.classList.contains('lb-stage'))closeLB()});
+document.addEventListener('keydown',e=>{
+  if($('#lb').classList.contains('on')){if(e.key==='Escape')closeLB();if(e.key==='ArrowRight')$('#lbNext').click();if(e.key==='ArrowLeft'&&LB.i>0)$('#lbPrev').click();return}
+  if(document.body.classList.contains('present')&&!e.target.matches('input,select,textarea')){if(e.key==='ArrowRight')stepSec(1);if(e.key==='ArrowLeft')stepSec(-1);if(e.key==='Escape')togglePresent(false)}
+});
+
+/* ---------- 01 overview ---------- */
+function sOverview(){
+  const tree={l:'SoybeanGuard AI',open:true,note:'Working title. Final naming waits for the literature review and the actual methodological contribution.',c:[
+   {l:'Problem',note:'Soybean disease models trained in one image environment can fail in another. This is domain shift.',c:[{l:'Domain shift',note:'Training and field images differ in light, camera, background, region and growth stage.'},{l:'Few experts',note:'Visual inspection by experts does not scale across large areas.'}]},
+   {l:'Hypothesis',note:'A reliability-aware, instance-level domain adaptation framework combining CNN and Vision Transformer features can improve cross-environment recognition when unlabeled target images exist.'},
+   {l:'Data',note:'SoyNet (Indian field images, Jabalpur, binary labels) and ASDID (9,981 images, eight categories).',c:[{l:'SoyNet',note:'Over 9,000 images, Nikon camera and Motorola phone, healthy vs diseased.'},{l:'ASDID',note:'Eight categories, Alabama USA, two seasons, field and controlled backgrounds.'}]},
+   {l:'Models',note:'Compared, not assumed. The hybrid is a hypothesis.',c:[{l:'ResNet18',note:'Efficient CNN baseline.'},{l:'EfficientNet-B0',note:'Compound-scaled CNN.'},{l:'ViT / DeiT-Tiny',note:'Patch-based self-attention.'},{l:'CNN + ViT hybrid',note:'Local texture plus global context. To be justified by experiments.'}]},
+   {l:'Adaptation',note:'Three different ways to deal with a new environment.',c:[{l:'Source-only',note:'Baseline. No adaptation.'},{l:'Unsupervised DA',note:'Uses unlabeled target images during training.'},{l:'Test-time adaptation',note:'Adapts a pretrained model on unlabeled images at inference.'}]},
+   {l:'Reliability',note:'Knowing when not to trust a prediction.',c:[{l:'Calibration',note:'Expected Calibration Error.'},{l:'Uncertainty / OOD',note:'Flag images outside the validated domain.'},{l:'Grad-CAM',note:'Attention maps, not causal proof.'}]},
+   {l:'Outputs',note:'Reproducible pipeline, comparative results, interactive demo and a manuscript.'}]};
+  const RQ=[['How much does performance change across image acquisition environments?','Experiments E1 vs E2. Train on one source, test on a source holdout and on a different source.'],['Can CNN and Vision Transformer features complement each other?','Experiment E5 and ablations 1 to 3: CNN alone, ViT alone, fusion.'],['Can domain adaptation improve performance on unlabeled target environments?','Experiment E3, with target adaptation data kept separate from target evaluation data.'],['Can test-time adaptation improve reliability without target labels?','Experiment E4, with confidence filtering and collapse safeguards.'],['Can uncertainty estimation flag unreliable predictions?','Calibration (ECE), AUROC and out-of-distribution warnings.']];
+  const path=[['1','Introduction','overview'],['2','Agricultural motivation','plant'],['3','Research problem','problem'],['4','Existing research','novelty'],['5','Research gap','novelty'],['6','Proposed architecture','arch'],['7','Dataset strategy','data'],['8','Training method','training'],['9','Domain shift','shift'],['10','Adaptation method','adapt'],['11','Evaluation and outcomes','roadmap'],['12','Roadmap','roadmap']];
+  return `
+  <div class="split" style="align-items:center">
+    <div class="sechead"><span class="eyebrow">Research laboratory · Project 01</span>
+      <h2 style="font-size:clamp(2.4rem,6vw,4.4rem)">From leaf to intelligence.</h2>
+      <p class="lede">An interactive exploration of soybean disease recognition, domain adaptation and reliable AI under changing agricultural environments.</p>
+      <div class="row" style="gap:10px"><button class="btn solid" data-go="plant">Start with the plant</button><button class="btn" data-go="problem">See the problem</button></div>
+      <p class="small muted">A research proposal and execution workspace. Not a validated diagnostic product.</p></div>
+    ${fig(plantSVG(),null,'Schematic soybean plant. Open "Explore the Plant" to click its parts.','art')}
+  </div>
+  <div class="block"><span class="eyebrow">Four ways in</span><div class="grid g4">
+    ${[['Understand the plant','Click a leaf and zoom from plant to symptoms to AI.','plant'],['Explore disease','Ten conditions, severity levels and look-alike comparisons.','disease'],['Understand AI','CNN, ViT and hybrid models, step by step.','arch'],['Explore adaptation','See why a model fails in a new field, and how it can recover.','adapt']].map(c=>`<button class="card" data-go="${c[2]}" style="text-align:left;cursor:pointer"><h4>${c[0]}</h4><p class="small muted" style="margin-top:6px">${c[1]}</p></button>`).join('')}</div></div>
+  <div class="block"><span class="eyebrow">Central objective</span><p class="quote">To investigate and develop a robust deep learning framework that recognizes soybean leaf diseases accurately across different image acquisition conditions and agricultural environments, using ensemble learning and domain adaptation.</p>
+    <p class="muted">Research philosophy: from controlled laboratory images to real-world soybean fields.</p></div>
+  <div class="block"><h3>The whole project as a mind map</h3><p class="muted">Start from the root and open branches. This is the shape of the proposal.</p>${mm(tree)}</div>
+  <div class="block"><h3>Five research questions</h3>${RQ.map((q,i)=>fold(`RQ${i+1}. ${q[0]}`,`<p>${q[1]}</p>`,i===0)).join('')}</div>
+  <div class="block"><h3>Two layers, always connected</h3><div class="grid g2">
+    <div class="card"><h4>Presentation layer</h4><p class="muted small" style="margin-top:6px">Visual, interactive explanations that let a reviewer follow the idea without reading code.</p></div>
+    <div class="card"><h4>Research layer</h4><p class="muted small" style="margin-top:6px">Methodology, algorithms, resources, experiments, results, references and tracking. When the method changes, the visual explanation changes with it.</p></div></div>
+    ${callout('key','<b>Rule for this application.</b> Every figure is tagged. '+B.concept()+' means an explanation, '+B.illus()+' means made-up numbers that show the idea, '+B.pending()+' waits for real data, '+B.measured()+' comes only from real experiment logs.')}</div>
+  <div class="block"><h3>12-step presentation path</h3><p class="muted">For a 10 to 15 minute talk. Each row jumps to the matching menu. Use the Present button for full-width mode with arrow keys.</p>
+    <div class="grid g3">${path.map(p=>`<button class="card" data-go="${p[2]}" style="text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center"><span class="mono muted">${p[0].padStart(2,'0')}</span><b>${p[1]}</b></button>`).join('')}</div></div>`;
+}
+
+/* ---------- 02 problem ---------- */
+function sProblem(){
+  Z.shift3=()=>[
+    {t:'Step 1. Train on clean images',html:`<div class="grid g3">${['frogeye','bacterial_blight','healthy'].map(d=>`<div class="thumb">${dthumb(d,.6,3)}</div>`).join('')}</div>`,text:'Leaves photographed under controlled conditions: plain background, even light, one camera.'},
+    {t:'Step 2. Test on similar images',html:`<div style="text-align:center;padding:24px"><div class="eyebrow">Same environment</div><div style="font:700 4rem var(--f-display);color:var(--accent)">High accuracy</div><p class="muted">Illustrative. The test images look like the training images.</p></div>`,text:'The model looks excellent on a held-out test set that shares the training conditions.'},
+    {t:'Step 3. Deploy in a real field',html:`<div class="sceneBox" style="background:#7aa256">${fieldScene('dense')}</div>`,text:'Shadows, soil, weeds, other plants, a different phone, partial leaves and mixed symptoms.'},
+    {t:'Step 4. Performance can drop',html:`<div style="text-align:center;padding:24px"><div class="eyebrow">Different environment</div><div style="font:700 4rem var(--f-display);color:var(--bad)">Lower accuracy?</div><p class="muted">This gap is what the project measures. It is called domain shift.</p></div>`,text:'The research question is how large this gap is, why it appears, and how adaptation can shrink it.'}];
+  const tree={l:'Why images change',open:true,note:'Anything that changes how a leaf looks in the picture without changing the disease itself is a source of domain shift.',c:[
+    {l:'Light',note:'Bright sun, cloud, shadow, time of day.',c:[{l:'Shadows',note:'Hard shadows hide or imitate lesions.'},{l:'Low illumination',note:'Noise and colour shift.'}]},
+    {l:'Camera',note:'Sensor, lens, processing and resolution differ between devices.',c:[{l:'Phone vs DSLR',note:'SoyNet used a Nikon camera and a Motorola phone.'},{l:'Resolution',note:'Fine lesions such as rust may vanish at low resolution.'}]},
+    {l:'Background',note:'Soil, weeds and other leaves in the frame.'},
+    {l:'Place and season',note:'Different regions, climates, varieties and growth stages.'},
+    {l:'Leaf state',note:'Partially visible leaves and overlapping symptoms.'}]};
+  return `
+  <div class="sechead"><span class="eyebrow">Menu 02</span><h2>Problem and motivation</h2><p class="lede">Diseases are hard to recognize early and at scale. Deep learning helps, but only if it keeps working when the photo changes.</p></div>
+  <div class="block"><h3>Why recognizing soybean disease is hard</h3>
+    ${fold('Symptoms can look alike',`<p>Several diseases make spots. A frogeye lesion, a brown spot and a target spot can look similar at a glance.</p><button class="btn sm" data-go="disease" style="align-self:flex-start">Compare them in Disease Intelligence</button>`,true)}
+    ${fold('Early symptoms are subtle','<p>The first signs are small and low contrast. Catching them early is exactly when action helps, and exactly when the image signal is weakest.</p>')}
+    ${fold('Experts are limited','<p>Expert availability is limited, especially across many fields. This motivates an automatic first screen, not a replacement for experts.</p>')}
+    ${fold('Manual inspection does not scale','<p>Walking a large area leaf by leaf takes time. Images from phones or drones can help, if the model is reliable.</p>')}
+    ${fold('Environment changes how symptoms look','<p>Light, moisture and growth stage change the appearance of the same disease. This is the bridge to the central problem below.</p>')}</div>
+  <div class="block"><h3>The generalization problem, in four steps</h3><p class="muted">Click the figure to enlarge it and move through the story with Next step.</p>
+    <div class="grid g4">${[['1','Train on clean images','Plain background, even light.'],['2','Test on similar images','Accuracy looks high.'],['3','Deploy in a field','Light, soil, weeds, new camera.'],['4','Accuracy may drop','Predictions can become unreliable.']].map((s,i)=>`<div class="fig art" data-zoom="shift3" tabindex="0" role="button" style="padding:16px"><span class="zoombadge">Step ${s[0]}</span><div class="eyebrow">Step ${s[0]}</div><h4 style="margin-top:8px">${s[1]}</h4><p class="small muted" style="margin-top:6px">${s[2]}</p>${i===2?`<div class="sceneBox" style="margin-top:10px">${fieldScene('dense')}</div>`:i<2?`<div class="thumb" style="margin-top:10px;max-width:90px">${dthumb(i?'healthy':'frogeye',.6,5)}</div>`:`<div style="margin-top:10px;font:700 1.6rem var(--f-display);color:var(--bad)">?</div>`}</div>`).join('')}</div></div>
+  <div class="block"><div class="callout key"><div><b>Problem statement.</b> Existing soybean leaf disease recognition models may lose performance on images from other acquisition environments and agricultural conditions. This research investigates how domain adaptation, Vision Transformers and ensemble learning can improve the generalization and reliability of recognition across such environments.</div></div></div>
+  <div class="block"><h3>What causes domain shift?</h3>${mm(tree)}</div>
+  <div class="block"><h3>Why this matters</h3><div class="grid g2">
+    ${[['Agriculture','Earlier identification of potential disease symptoms.'],['AI research','Studying generalization beyond controlled datasets.'],['Environmental robustness','Understanding how changing image conditions affect models.'],['Research contribution','A comparative evaluation of adaptation and prediction methods.']].map(c=>`<div class="card"><h4>${c[0]}</h4><p class="muted small" style="margin-top:6px">${c[1]}</p></div>`).join('')}</div>
+    <p class="muted">Geographic motivation: Indian soybean agriculture, with the possibility of validating under conditions found in Madhya Pradesh.</p>
+    ${callout('warn','<b>What we do not claim.</b> The project does not claim to improve crop yield or to replace agricultural experts. Those outcomes need separate field validation.')}</div>`;
+}
+function fieldScene(kind){
+  let leaves='';const r=rnd(5);for(let i=0;i<26;i++){const x=r()*300,y=r()*190,s=.18+r()*.28,a=r()*360;leaves+=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(-100 -120)"><path d="${LEAF}" fill="${['#3d7d36','#4f9442','#2e6a2d','#5f9f45'][i%4]}" stroke="#235a26" stroke-width="3"/><path d="M100 10V230" stroke="#9ccf7c" stroke-width="4" opacity=".6"/></g>`}
+  const lf=leafG('frogeye',.6,17);
+  return `<svg viewBox="0 0 300 190" role="img" aria-label="Schematic field scene"><rect width="300" height="190" fill="#6a5238"/><rect y="0" width="300" height="190" fill="#6f9a4a" opacity=".55"/>${leaves}<g transform="translate(105 12) scale(.7)">${lf.g}</g></svg>`;
+}
+
+/* ---------- 03 plant explorer ---------- */
+const PL={stage:1,part:'leaf-a',dis:'frogeye',sev:.6,leaflet:0,anat:'blade',grid:true,heat:true};
+const PARTS={
+ 'leaf-a':['Lower leaf','Older leaves low on the plant are where foliar diseases such as brown spot and rust often show first. This schematic leaf carries frogeye lesions.',1],
+ 'leaf-b':['Mid-canopy leaf','Mid-canopy leaves are photographed most in field datasets. This schematic leaf carries brown spot.',1],
+ 'leaf-c':['Upper leaf (healthy)','A healthy reference. Models need many healthy examples so they learn what "no disease" looks like.',1],
+ 'leaf-d':['Newest leaf (healthy)','New growth at the top. Virus symptoms such as mosaic mottling often show in young leaves.',1],
+ 'pods':['Pods','Pods hold the seeds, the harvested part. Pod and seed diseases exist, but this project uses leaf images only.',0],
+ 'flower':['Flowers','Small purple or white flowers. Growth stage changes how leaves look, which is one reason the same disease can look different across images.',0],
+ 'stem':['Main stem and nodes','Each node carries one trifoliate leaf. Growth stages are counted by nodes, so stage is part of the domain a model sees.',0],
+ 'roots':['Roots and nodules','Nodules host nitrogen-fixing bacteria. Nutrient status changes leaf colour, so deficiencies can imitate disease. That is why potassium deficiency is its own class.',0]};
+const leafScene=(dis,sev,seed,extra='')=>leafG(dis,sev,seed);
+function plLeaflet(dis,sev,seed,mode){
+  const lf=leafG(dis,sev,seed);let ex='';
+  if(mode==='tags')ex=lf.C.slice(0,3).map(([x,y],i)=>`<g class="tag" data-tag="${i}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Symptom point ${i+1}"><circle r="11"/><text>${i+1}</text></g>`).join('');
+  if(mode==='ai'){
+    const heat=(lf.C.length?lf.C:[[100,125,50]]).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${Math.max(r*1.9,18)}" fill="url(#hm${lf.id})" opacity="${lf.C.length?1:.35}"/>`).join('');
+    const grid=[0,1,2,3,4,5,6,7].map(i=>`<path d="M${-6+i*30} 0V240M-6 ${i*30}H206" stroke="#fff" stroke-width="1" opacity=".75"/>`).join('');
+    ex=`<defs><radialGradient id="hm${lf.id}"><stop offset="0" stop-color="#ff2d1a" stop-opacity=".85"/><stop offset=".5" stop-color="#ffb21a" stop-opacity=".5"/><stop offset="1" stop-color="#ffe01a" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#c${lf.id})">${PL.heat?heat:''}</g>${PL.grid?`<g clip-path="url(#c${lf.id})">${grid}</g>`:''}`;
+  }
+  return `<svg viewBox="-6 0 212 240" role="img" aria-label="Schematic ${dis} leaflet">${lf.g}${ex}</svg>`;
+}
+Z.plant4=()=>{const d=D[PL.dis];return[
+ {t:'Step 1. Whole plant',html:plantSVG(PL.part).replace('<svg ','<svg style="max-height:56vh" '),text:'A soybean plant carries trifoliate leaves on nodes along the stem. Pick any leaf to inspect.'},
+ {t:'Step 2. Leaf anatomy',html:triSVG(PL.dis,PL.sev,31),text:'Each leaf has three leaflets on one petiole. The leaflet blade is what a camera captures and the model reads.'},
+ {t:'Step 3. Disease symptoms: '+d.name,html:plLeaflet(PL.dis,PL.sev,PL.leaflet*13+5,'tags'),text:d.sym.join('. ')+'.'},
+ {t:'Step 4. AI inspection',html:plLeaflet(PL.dis,PL.sev,PL.leaflet*13+5,'ai'),text:'The model splits the image into regions and highlights where its evidence is strongest. Heat shows model attention, not proof of cause.'}]};
+function sPlant(){
+  return `<div class="sechead"><span class="eyebrow">Menu 03 · Signature experience</span><h2>Explore the plant</h2><p class="lede">Follow one leaf from the whole plant to the AI. Click a glowing leaf, then a leaflet, then a symptom point. Click the picture itself to enlarge it and step through the full journey.</p></div>
+  <div class="block"><div class="stepper" id="plSteps"></div><div id="plRoot"></div></div>
+  <div class="callout warn"><div>Pictures here are schematic drawings made in code, not photographs. Disease descriptions should be checked against agricultural pathology references and verified samples before they are shown as fact in a paper.</div></div>`;
+}
+function plRender(anim=true,ev){
+  const root=$('#plRoot');if(!root)return;const st=PL.stage;
+  $('#plSteps').innerHTML=['Whole plant','Leaf anatomy','Disease symptoms','AI inspection'].map((t,i)=>`<button data-stage="${i+1}" class="${st===i+1?'on':''}${st>i+1?' done':''}"><span class="n">${i+1}</span>${t}</button>`).join('<span class="arr">→</span>');
+  const d=D[PL.dis];let h='';
+  if(st===1){const p=PARTS[PL.part];
+    h=`<div class="split">${fig(plantSVG(PL.part),'plant4','Click a glowing part. Dashed ring shows what is selected.')}
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Selected part</span><h3>${p[0]}</h3><p>${p[1]}</p>
+      ${p[2]?`<div class="tile"><span class="eyebrow">Leaf in this schematic</span><b style="font-size:1.3rem">${d.name}</b></div><button class="btn solid" data-stage="2" style="align-self:flex-start">Zoom into this leaf</button>`:`<div class="callout note"><div>Only leaves are used by the AI in this project. Other organs give context about growth stage and nutrition.</div></div><button class="btn" data-part="leaf-a" style="align-self:flex-start">Pick a leaf instead</button>`}
+      <p class="hint">Try the stem, pods, flowers and roots too.</p></div></div>`}
+  if(st===2){const a=TRI_ANAT[PL.anat];
+    h=`<div class="split">${fig(triSVG(PL.dis,PL.sev,31,true,PL.anat),'plant4','Click a numbered point for anatomy, or click a leaflet to inspect its symptoms.')}
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Leaf anatomy</span><div class="tabs">${Object.keys(TRI_ANAT).map(k=>`<button data-anat="${k}" class="${PL.anat===k?'on':''}">${TRI_ANAT[k][0]}</button>`).join('')}</div><h3>${a[0]}</h3><p>${a[1]}</p>
+    <div class="row"><button class="btn" data-stage="1">Back to plant</button><button class="btn solid" data-stage="3">Inspect symptoms</button></div></div></div>`}
+  if(st===3){
+    h=`<div class="split">${fig(plLeaflet(PL.dis,PL.sev,PL.leaflet*13+5,'tags'),'plant4','Numbered points mark what an expert, and the model, would look at.')}
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Choose a condition</span><div class="tabs">${DIS.map(x=>`<button data-dis="${x.id}" class="${x.id===PL.dis?'on':''}">${x.name}</button>`).join('')}</div>
+    <h3>${d.name} <span class="muted small">· ${d.cat}</span></h3>${ul(d.sym)}
+    <label class="opt" for="plSev"><span>Severity</span><input id="plSev" type="range" min="0" max="1" step=".05" value="${PL.sev}"><span class="mono" id="plSevV">${Math.round(PL.sev*100)}%</span></label>
+    <div id="tagNote" class="mm-note"><b>Points to look at.</b> ${d.look.map((x,i)=>`${i+1}. ${x}`).join('  ·  ')}</div>
+    <div class="row"><button class="btn" data-stage="2">Back</button><button class="btn" data-open-dis="${d.id}">Open full disease page</button><button class="btn solid" data-stage="4">Show the AI view</button></div></div></div>`}
+  if(st===4){const pr=probs(PL.dis,PL.sev);
+    h=`<div class="split">${fig(plLeaflet(PL.dis,PL.sev,PL.leaflet*13+5,'ai'),'plant4','Heat and grid are drawn for explanation. Real maps will come from Grad-CAM on trained models.')}
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="align-items:center;justify-content:space-between"><span class="eyebrow">AI inspection</span>${B.illus()}</div>
+    <div class="row" style="gap:18px"><label class="opt"><input type="checkbox" id="plGrid" ${PL.grid?'checked':''}> Patch grid</label><label class="opt"><input type="checkbox" id="plHeat" ${PL.heat?'checked':''}> Attention heat</label></div>
+    <h4>What the AI looks for</h4><p>${d.feat}</p><h4>Example class probabilities</h4>
+    ${pr.map(([k,v])=>`<div class="bar"><span>${D[k].name}</span><span class="t"><i style="width:${v*100}%"></i></span><b>${(v*100).toFixed(1)}%</b></div>`).join('')}
+    <p class="cap">Placeholder probabilities that explain the interface. They are not model outputs.</p>
+    <div class="row"><button class="btn" data-stage="3">Back</button><button class="btn solid" data-go="predict">Go to the prediction lab</button></div></div></div>`}
+  root.innerHTML=h;
+  if(anim&&root.firstElementChild){const f=root.firstElementChild;f.classList.add('stage-in');if(ev){const r=root.getBoundingClientRect();f.style.setProperty('--ox',(ev.clientX-r.left)+'px');f.style.setProperty('--oy',(ev.clientY-r.top)+'px')}}
+}
+function initPlant(){
+  plRender(false);
+  $('#plRoot').addEventListener('click',e=>{
+    const t=e.target;let m;
+    if(m=t.closest('[data-leaflet]')){PL.leaflet=+m.dataset.leaflet;PL.stage=3;plRender(true,e);return}
+    if(m=t.closest('[data-part]')){PL.part=m.dataset.part;const p=PLANT_LEAVES.find(l=>l.id===PL.part);if(p)PL.dis=p.dis;plRender(false);return}
+    if(m=t.closest('[data-anat]')){PL.anat=m.dataset.anat;plRender(false);return}
+    if(m=t.closest('[data-tag]')){const d=D[PL.dis],i=+m.dataset.tag;$('#tagNote').innerHTML=`<b>Point ${i+1}.</b> ${d.look[i]||d.look[0]}`;return}
+    if(m=t.closest('[data-dis]')){PL.dis=m.dataset.dis;plRender(false);return}
+    if(m=t.closest('[data-open-dis]')){DI.sel=m.dataset.openDis;DI.a=DI.sel;if(DI.b===DI.a)DI.b=D[DI.a].sim[0];if(made.disease){diRenderGrid();diRenderDetail();diRenderCmp()}goto('disease');return}
+    if(m=t.closest('[data-stage]')){PL.stage=+m.dataset.stage;plRender(true,e)}
+  });
+  $('#plSteps').addEventListener('click',e=>{const m=e.target.closest('[data-stage]');if(m){PL.stage=+m.dataset.stage;plRender(true,e)}});
+  $('#plRoot').addEventListener('input',e=>{if(e.target.id==='plSev'){PL.sev=+e.target.value;$('#plSevV').textContent=Math.round(PL.sev*100)+'%';const f=$('#plRoot .fig');f.querySelector('svg').outerHTML=plLeaflet(PL.dis,PL.sev,PL.leaflet*13+5,'tags');}});
+  $('#plRoot').addEventListener('change',e=>{if(e.target.id==='plGrid'){PL.grid=e.target.checked;plRender(false)}if(e.target.id==='plHeat'){PL.heat=e.target.checked;plRender(false)}});
+}
+
+/* ---------- 04 disease intelligence ---------- */
+const DI={sel:'frogeye',sev:.6,a:'frogeye',b:'brown_spot',cut:50};
+function sDisease(){
+  return `<div class="sechead"><span class="eyebrow">Menu 04</span><h2>Disease intelligence</h2><p class="lede">A knowledge base with one page per condition. Pick one, slide through severity, then compare it with its look-alikes.</p></div>
+  <div class="block"><div class="grid g4" id="diGrid"></div></div>
+  <div class="block" id="diDetail"></div>
+  <div class="block"><h3>Compare look-alikes</h3><p class="muted">Two conditions can make similar spots. Slide the divider to reveal one over the other, then read the cue that separates them.</p><div id="diCmp"></div></div>
+  <div class="callout warn"><div><b>Nutrient deficiency is not a disease.</b> Potassium deficiency is a separate category so the model never has to call every abnormal leaf a disease. A condition only becomes a supported prediction class once labelled training data exist.</div></div>`;
+}
+function diRenderGrid(){$('#diGrid').innerHTML=DIS.map(d=>`<button class="card" data-d="${d.id}" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;${d.id===DI.sel?'border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)':''}"><div class="thumb">${dthumb(d.id,.6,9)}</div><b>${d.name}</b><span class="small muted">${d.cat}</span>${STAT[d.st]}</button>`).join('')}
+function diRenderDetail(){
+  const d=D[DI.sel];
+  Z.sev=()=>[.2,.55,.95].map((s,i)=>({t:`${d.name}: ${['early','moderate','severe'][i]}`,html:dthumb(d.id,s,9),text:['Few small lesions. Easy to miss, and the model has little signal.','Lesions are clear and countable.','Lesions merge and cover much of the blade. Features can overlap with other diseases.'][i]}));
+  $('#diDetail').innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><div><span class="eyebrow">${d.cat}</span><h3 style="font-size:1.9rem">${d.name}</h3><p class="muted small">${d.path}</p></div>${STAT[d.st]}</div>
+  ${fold('Symptoms',ul(d.sym),true)}
+  ${fold('Visual evidence by severity',`<p class="small muted">Click a picture to enlarge it, then step from early to severe.</p><div class="grid g3">${[.2,.55,.95].map((s,i)=>`<figure class="fig art" data-zoom="sev" style="margin:0"><span class="zoombadge">${['Early','Moderate','Severe'][i]}</span>${dthumb(d.id,s,9)}</figure>`).join('')}</div>${B.illus()}`,true)}
+  ${fold('Similar diseases',`<p>Visually confusing conditions. Click one to compare it with this disease.</p><div class="tabs">${d.sim.map(s=>`<button data-cmp="${s}">${D[s].name}</button>`).join('')}</div>`)}
+  ${fold('Model features',`<p>${d.feat}</p><h4>Points a model may learn from</h4>${ul(d.look)}<p class="small muted">These are hypotheses about learned patterns. Grad-CAM on trained models will test them.</p>`)}
+  ${fold('Dataset availability',`<p>${d.ds}</p>${callout('note','Counts must come from the downloaded and verified metadata. Published totals are not the number of images we hold.')}`)}
+  ${fold('Research status',`<p>${d.st==='await'?'Awaiting data. Not offered as a prediction class until labelled training images are available.':'Candidate class. Included only after label checks and a compatible class mapping between datasets.'}</p>`)}</div>`;
+}
+function diRenderCmp(){
+  const a=D[DI.a],b=D[DI.b],opts=id=>DIS.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${x.name}</option>`).join('');
+  $('#diCmp').innerHTML=`<div class="split even">
+   <div style="display:flex;flex-direction:column;gap:12px"><div class="row"><select id="cmpA" aria-label="Disease A">${opts(DI.a)}</select><span class="muted">vs</span><select id="cmpB" aria-label="Disease B">${opts(DI.b)}</select></div>
+    <div class="fig art" style="position:relative;max-width:420px"><div style="position:relative"><div>${dthumb(DI.b,DI.sev,9)}</div><div id="cmpTop" style="position:absolute;inset:0;clip-path:inset(0 ${100-DI.cut}% 0 0)">${dthumb(DI.a,DI.sev,9)}</div><div id="cmpLine" style="position:absolute;top:0;bottom:0;left:${DI.cut}%;width:3px;background:#fff;box-shadow:0 0 6px #0008"></div></div></div>
+    <label class="opt"><span>Reveal</span><input id="cmpCut" type="range" min="0" max="100" value="${DI.cut}"><span class="mono small">${a.name} ◂ ▸ ${b.name}</span></label>
+    <label class="opt"><span>Severity</span><input id="cmpSev" type="range" min="0" max="1" step=".05" value="${DI.sev}"></label></div>
+   <div style="display:flex;flex-direction:column;gap:12px"><div class="tw"><table><thead><tr><th></th><th>${a.name}</th><th>${b.name}</th></tr></thead><tbody><tr><td><b>Key cue</b></td><td>${a.key}</td><td>${b.key}</td></tr><tr><td><b>Group</b></td><td>${a.cat}</td><td>${b.cat}</td></tr><tr><td><b>Look for</b></td><td>${a.look[0]}</td><td>${b.look[0]}</td></tr></tbody></table></div>
+   ${callout('note','Cues come from pathology descriptions. Whether a model separates the two is an experimental question, answered later by per-class recall and confusion matrices.')}</div></div>`;
+}
+function initDisease(){
+  diRenderGrid();diRenderDetail();diRenderCmp();
+  $('#diGrid').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(c){DI.sel=c.dataset.d;DI.a=DI.sel;if(DI.b===DI.a)DI.b=D[DI.a].sim[0];diRenderGrid();diRenderDetail();diRenderCmp();$('#diDetail').scrollIntoView({behavior:'smooth',block:'start'})}});
+  $('#diDetail').addEventListener('click',e=>{const c=e.target.closest('[data-cmp]');if(c){DI.a=DI.sel;DI.b=c.dataset.cmp;diRenderCmp();$('#diCmp').scrollIntoView({behavior:'smooth',block:'center'})}});
+  $('#diCmp').addEventListener('change',e=>{if(e.target.id==='cmpA'){DI.a=e.target.value;diRenderCmp()}if(e.target.id==='cmpB'){DI.b=e.target.value;diRenderCmp()}});
+  $('#diCmp').addEventListener('input',e=>{
+    if(e.target.id==='cmpCut'){DI.cut=+e.target.value;$('#cmpTop').style.clipPath=`inset(0 ${100-DI.cut}% 0 0)`;$('#cmpLine').style.left=DI.cut+'%'}
+    if(e.target.id==='cmpSev'){DI.sev=+e.target.value;const t=$('#cmpTop');t.innerHTML=dthumb(DI.a,DI.sev,9);t.previousElementSibling.innerHTML=dthumb(DI.b,DI.sev,9)}});
+}
+
+/* ---------- 05 dataset explorer ---------- */
+function leakDemo(mode){
+  const G=8,N=3,r=rnd(11),cells=[];
+  for(let g=0;g<G;g++)for(let k=0;k<N;k++)cells.push({g,k,test:mode==='group'?(g===2||g===6):r()<.25});
+  const leaked=new Set();for(let g=0;g<G;g++){const s=cells.filter(c=>c.g===g);if(s.some(c=>c.test)&&s.some(c=>!c.test))leaked.add(g)}
+  return `<div class="grid" style="grid-template-columns:repeat(${G},minmax(0,1fr));gap:6px">${cells.map(c=>`<div title="Plant ${c.g+1}, photo ${c.k+1}: ${c.test?'test':'train'}" style="aspect-ratio:1;border-radius:8px;background:hsl(${c.g*45} 55% 52%);${c.test?'outline:3px solid var(--ink);outline-offset:1px':'opacity:.82'}"></div>`).join('')}</div>
+  <p class="small" style="margin-top:10px"><b>${leaked.size} of ${G} plants</b> have photos in both train and test. ${leaked.size?'The model may recognise the plant, not the disease, so test accuracy is inflated.':'No plant crosses the split, so the test measures real generalization.'}</p><p class="cap">Colour = one plant. Outlined = test photo. ${B.concept()}</p>`;
+}
+function sData(){
+  const ds=(o)=>`<div class="split even"><div style="display:flex;flex-direction:column;gap:12px"><div class="tile"><span class="eyebrow">${o.eb}</span><b>${o.big}</b><p class="small muted">${o.sub}</p></div><p>${o.txt}</p><a class="btn sm" style="align-self:flex-start;text-decoration:none" href="${o.href}" target="_blank" rel="noopener">${o.link}</a></div>
+   <div>${o.folds}</div></div>`;
+  const prop=(t,b,o=false)=>fold(t,b,o);
+  const ph=(id,labels)=>`<div class="card flat" style="padding:0"><div class="row" style="align-items:center;justify-content:space-between;margin-bottom:10px"><b>${id}</b>${B.pending()}</div><div style="display:flex;gap:8px;align-items:flex-end;height:140px">${labels.map(l=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><div class="pattern" style="width:100%;height:70%;border-radius:6px 6px 0 0;opacity:.7"></div><span class="mono" style="font-size:.6rem;text-align:center;line-height:1.1;word-break:break-word">${l}</span></div>`).join('')}</div><p class="cap">Layout placeholder. Real class counts appear after the original metadata is downloaded and verified. No invented counts are shown.</p></div>`;
+  const tree={l:'Data engineering',open:true,note:'The work that makes results trustworthy. Most inflated accuracies come from here.',c:[
+    {l:'Duplicates',note:'Exact copies found by file hash.',c:[{l:'Near-duplicates',note:'Same leaf, slightly different crop or exposure. Found with perceptual hashes or embedding similarity.'}]},
+    {l:'Label quality',note:'Check label consistency, confirm with an agricultural expert where possible.',c:[{l:'Class mapping',note:'SoyNet is binary, ASDID has eight categories. A shared-label protocol is needed before any cross-dataset disease claim.'}]},
+    {l:'Corrupt files',note:'Unreadable, truncated or wrong-format images are removed and logged.'},
+    {l:'Splits',note:'Train, validation and test must not share plants, leaves or sessions.',c:[{l:'Group-aware split',note:'Split by plant, leaf or acquisition session, not by single image.'},{l:'Class imbalance',note:'Use macro metrics, weighted loss or sampling.'}]},
+    {l:'Leakage',note:'Anything that lets the test set leak information into training.'}]};
+  return `<div class="sechead"><span class="eyebrow">Menu 05</span><h2>Dataset explorer</h2><p class="lede">What data we use and why. Numbers below describe the published datasets, not what we have downloaded or validated.</p></div>
+  ${tabs([
+   {id:'soy',label:'SoyNet · Indian field images',body:ds({eb:'Primary regional resource',big:'9,000+',sub:'Original publication: over 9,000 images, labels healthy and diseased.',txt:'Images from soybean fields in the Jabalpur region of Madhya Pradesh, captured with a Nikon camera and a Motorola phone, with natural backgrounds and lighting. Strong regional motivation, but not a ready-made multiclass benchmark.',href:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10415694/',link:'Paper and dataset details',folds:
+     prop('Image examples','<p>Field photos of healthy and diseased leaves with natural background. Example thumbnails appear here after download.</p>'+B.pending(),true)+prop('Class distribution',ph('SoyNet classes',['Healthy','Diseased']))+prop('Cameras and resolution','<p>Nikon camera and Motorola phone. The two devices are a natural built-in domain shift to study.</p>'+callout('note','Exact resolutions to be read from the files.'))+prop('Location and environment','<p>Jabalpur region, Madhya Pradesh. Natural illumination and backgrounds.</p>')+prop('Quality issues to check','<p>Duplicates, blur, mixed symptoms and unverified labels.</p>')})},
+   {id:'asdid',label:'ASDID · Multiclass soybean',body:ds({eb:'Multiclass benchmark',big:'9,981',sub:'Eight disease and deficiency categories.',txt:'Alabama, USA, over two growing seasons, with field and controlled backgrounds. The repository is about 43.4 GB, so we download selected categories first, not everything.',href:'https://zenodo.org/records/7304859',link:'Dataset and downloadable categories',folds:
+     prop('Image examples','<p>Eight categories: healthy, bacterial blight, cercospora, downy mildew, frogeye, soybean rust, target spot and potassium deficiency.</p><div class="grid g4">'+['healthy','bacterial_blight','downy','frogeye'].map(i=>`<div class="thumb">${dthumb(i,.6,4)}</div>`).join('')+'</div><p class="cap">Schematic stand-ins, not dataset images.</p>',true)+prop('Class distribution',ph('ASDID categories',['Healthy','Bacterial blight','Cercospora','Downy mildew','Frogeye','Soybean rust','Target spot','Potassium def.']))+prop('Cameras and resolution','<p>To be read from the files after download.</p>')+prop('Location and environment','<p>Alabama, USA. Two seasons. Field and controlled backgrounds.</p>')+prop('Quality issues to check','<p>Multiple images of the same plant or session, and near-duplicates. See the leakage demo below.</p>')})}])}
+  <div class="callout warn"><div><b>Different taxonomies.</b> SoyNet and ASDID have different labels, regions and structure. We define a valid shared-label protocol before claiming cross-dataset disease classification. We can also study shift inside one dataset using camera, background, session or location metadata.</div></div>
+  <div class="block"><h3>Data engineering the model never sees</h3>${mm(tree)}</div>
+  <div class="block"><h3>Why splitting by image is not enough</h3><p class="muted">Several photos can come from the same plant. Switch the split style and watch the leakage count.</p>
+   <div class="card"><div class="tabs" id="leakTabs"><button data-leak="random" class="on">Random image split</button><button data-leak="group">Group-aware split</button></div><div id="leakOut" style="margin-top:14px;max-width:560px">${leakDemo('random')}</div></div></div>`;
+}
+
+/* ---------- 06 architecture ---------- */
+const ARCH={
+ resnet:{n:'ResNet18',tag:'CNN',what:'A convolutional network with residual (skip) connections.',how:'Small filters slide over the image to detect edges, then textures, then shapes. Skip connections let gradients flow so deeper stacks train well.',learns:'Local visual patterns: lesion edges, colour transitions, texture.',why:'A computationally efficient CNN baseline that fits a small GPU.',exp:'Establish the CNN baseline on source and target splits.',p:'11.7 M',f:'1.8 G',
+  steps:[['Input 224×224','The leaf image resized and normalised.'],['Stem: 7×7 conv + pool','First filters find edges and colour blobs.'],['Residual stages ×4','Blocks add their output to their input. Each stage sees larger context.'],['Global average pool','Collapses each feature map to one number.'],['Linear classifier','Turns the pooled features into class scores.']]},
+ eff:{n:'EfficientNet-B0',tag:'CNN',what:'A CNN whose depth, width and input size are scaled together.',how:'Mobile inverted bottleneck blocks with depthwise convolutions and squeeze-and-excitation, balanced by compound scaling.',learns:'Local patterns with channel re-weighting that can emphasise informative features.',why:'Tests whether efficient feature extraction beats a plain CNN for the compute spent.',exp:'Compare accuracy and computational cost with ResNet18.',p:'5.3 M',f:'0.39 G',
+  steps:[['Input 224×224','Resized, normalised image.'],['Stem conv','Initial 3×3 convolution.'],['MBConv blocks','Depthwise convolutions are cheap, squeeze-excite re-weights channels.'],['Compound scaling','Depth, width and resolution grow in a fixed ratio.'],['Pool + classifier','Same end as ResNet.']]},
+ vit:{n:'Vision Transformer',tag:'ViT',what:'A transformer that reads an image as a sequence of patches.',how:'The image is cut into patches, each patch becomes a vector, and self-attention lets every patch look at every other patch.',learns:'Global relationships between symptom regions, such as lesions far apart on one leaf.',why:'To investigate long-range relationships that local filters may miss.',exp:'Investigate global representations with DeiT-Tiny, a small pretrained ViT.',p:'5.7 M',f:'1.3 G',
+  steps:[['Image patchification','Cut the leaf into fixed-size squares.'],['Linear patch embeddings','Each patch is flattened and projected to a vector.'],['Positional embeddings','Added so the model knows where each patch came from.'],['Multi-head self-attention','Every patch weighs every other patch, in several parallel heads.'],['Classification head','A class token summarises the sequence and is classified.']]},
+ hyb:{n:'CNN–ViT hybrid',tag:'Hybrid',what:'A model that combines convolutional features and transformer features.',how:'A CNN extracts local feature maps, those become tokens for a transformer, and both representations can be fused before classification.',learns:'Local texture plus global context together.',why:'To test whether the two are complementary. It is a hypothesis, not an assumption of superiority.',exp:'Determine whether feature fusion gives a measurable improvement over the better single model.',p:'depends on design',f:'depends on design',
+  steps:[['CNN stem','Local features from convolutions.'],['Feature map to tokens','Spatial positions become a token sequence.'],['Positional embeddings','Keep spatial order.'],['Transformer encoder','Global context across tokens.'],['Fuse and classify','Combine CNN and ViT features, then classify.']]}};
+const AR={m:'vit',s:0,patch:null};
+function patchSVG(sel){
+  const lf=leafG('frogeye',.6,9);let cells='',lines='';const W=53,H=60,cx=i=>-6+i%4*W+W/2,cy=i=>Math.floor(i/4)*H+H/2;
+  if(sel!==null){for(let j=0;j<16;j++)if(j!==sel){const w=.15+.85*Math.abs(Math.sin(sel*3.1+j*1.7));lines+=`<path d="M${cx(sel)} ${cy(sel)}L${cx(j)} ${cy(j)}" stroke="#fff" stroke-width="${w*5}" opacity="${.25+w*.6}" stroke-linecap="round"/>`}}
+  for(let i=0;i<16;i++)cells+=`<g class="hot ${sel===i?'sel':''}" data-patch="${i}" tabindex="0" role="button" aria-label="Patch ${i+1}"><rect x="${-6+i%4*W}" y="${Math.floor(i/4)*H}" width="${W}" height="${H}" fill="${sel===i?'#ffffff55':'transparent'}" stroke="#fff" stroke-width="1.6"/><text x="${cx(i)}" y="${cy(i)}" font-family="monospace" font-size="11" fill="#fff" text-anchor="middle" dominant-baseline="central" style="paint-order:stroke;stroke:#0008;stroke-width:3px">${i+1}</text></g>`;
+  return `<svg viewBox="-6 0 212 240" role="img" aria-label="Leaf divided into 16 patches">${lf.g}${lines}${cells}</svg>`;
+}
+function sArch(){return `<div class="sechead"><span class="eyebrow">Menu 06</span><h2>AI architecture explorer</h2><p class="lede">Four candidate models. Pick one, walk through how it processes a leaf, and see which experiment will test it.</p></div>
+  <div class="block"><div class="tabs" id="arTabs">${Object.entries(ARCH).map(([k,m])=>`<button data-m="${k}" class="${k===AR.m?'on':''}">${m.n}</button>`).join('')}</div><div id="arBody"></div></div>
+  <div class="block"><h3>Side by side</h3>${tbl(['Model','Family','Parameters (approx.)','Compute (approx.)','Role in this project'],Object.values(ARCH).map(m=>[`<b>${m.n}</b>`,m.tag,m.p,m.f,m.exp]))}<p class="cap">Parameter and compute figures are the commonly published values at 224×224. We will measure our own latency.</p></div>
+  <div class="callout key"><div>The hybrid is a hypothesis. If the literature review or experiments show no meaningful benefit, it is left out of the final method. Evidence decides the architecture.</div></div>`}
+function arRender(){
+  const m=ARCH[AR.m];
+  Z.arch=()=>m.steps.map((s,i)=>({t:`${m.n} · step ${i+1}: ${s[0]}`,html:`<div style="padding:18px"><div class="flow">${m.steps.map((x,j)=>`<button class="${j===i?'on':j<i?'past':''}" style="pointer-events:none"><span>STEP ${j+1}</span><b>${x[0]}</b></button>`).join('')}</div></div>`,text:s[1]}));
+  $('#arBody').innerHTML=`<div class="split"><div style="display:flex;flex-direction:column;gap:14px"><div class="row" style="align-items:center"><h3>${m.n}</h3>${badge('concept',m.tag)}</div>
+    <div class="flow" id="arFlow">${m.steps.map((s,i)=>`<button data-s="${i}" class="${i===AR.s?'on':i<AR.s?'past':''}"><span>STEP ${i+1}</span><b>${s[0]}</b></button>`).join('')}</div>
+    <div class="card" id="arStep"><h4>${m.steps[AR.s][0]}</h4><p style="margin-top:6px">${m.steps[AR.s][1]}</p><div class="row" style="margin-top:12px"><button class="btn sm" data-sp="-1" ${AR.s===0?'disabled':''}>Back</button><button class="btn sm solid" data-sp="1" ${AR.s===m.steps.length-1?'disabled':''}>Next step</button><button class="btn sm" data-zoom="arch" data-nozoom>Enlarge</button></div></div>
+    ${fold('What it is',`<p>${m.what}</p>`,true)}${fold('How it works',`<p>${m.how}</p>`)}${fold('What information it learns',`<p>${m.learns}</p>`)}${fold('Why we include it',`<p>${m.why}</p>`)}${fold('Experiment that validates it',`<p>${m.exp}</p>`)}</div>
+   <div style="display:flex;flex-direction:column;gap:12px">${AR.m==='vit'||AR.m==='hyb'?`<h4>Self-attention, hands on</h4>${fig(patchSVG(AR.patch),null,'Click a patch. Lines show how strongly it attends to the others. '+'Weights here are illustrative.')}<div class="mm-note" id="arPatch">${AR.patch===null?'Click a patch to see it connect to every other patch.':`<b>Patch ${AR.patch+1}</b> can draw on all 15 other patches in one layer. A CNN would need many layers to connect distant regions.`}</div>`:`<h4>Convolution, hands on</h4><div class="fig art"><div class="grid g2"><div><div class="thumb" style="filter:url(#fEdge)">${dthumb('frogeye',.6,9)}</div><p class="cap">Edge filter</p></div><div><div class="thumb">${dthumb('frogeye',.6,9)}</div><p class="cap">Input</p></div></div></div><p class="cap">An edge filter is a hand-made convolution. Real networks learn thousands of such filters from data.</p>`}</div></div>`;
+}
+function initArch(){arRender();
+  $('#arTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){AR.m=b.dataset.m;AR.s=0;AR.patch=null;$$('#arTabs button').forEach(x=>x.classList.toggle('on',x===b));arRender()}});
+  $('#arBody').addEventListener('click',e=>{let b;
+    if(b=e.target.closest('[data-s]')){AR.s=+b.dataset.s;arRender()}
+    else if(b=e.target.closest('[data-sp]')){AR.s=clamp(AR.s+ +b.dataset.sp,0,ARCH[AR.m].steps.length-1);arRender()}
+    else if(b=e.target.closest('[data-patch]')){AR.patch=+b.dataset.patch;arRender()}
+    else if(e.target.closest('[data-zoom]'))openLB('arch');});
+}
+
+function initData(){$('#leakTabs').addEventListener('click',e=>{const b=e.target.closest('[data-leak]');if(!b)return;$$('#leakTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#leakOut').innerHTML=leakDemo(b.dataset.leak)})}
+
+/* ---------- 07 training lab ---------- */
+const TR={s:0,dis:'frogeye',aug:{rot:true,flip:false,bright:true,crop:false},p:.4,lr:.4,timer:null};
+const TR_STEPS=[['Image collection','Soybean images from verified datasets'],['Preprocessing','Resize, normalize, inspect, clean'],['Augmentation','Rotation, flips, brightness'],['Feature extraction','CNN or ViT learns symptom patterns'],['Loss and update','Compare with the label, adjust weights'],['Validation','Test generalization on held-out images']];
+function curves(lr){const k=.02+.2*Math.min(lr,.75),tr=[],va=[];for(let t=0;t<=40;t++){const osc=lr>.75?(lr-.75)*3*Math.sin(t*1.9)*(.5+t*.03):.015*Math.sin(t*3),base=.12+1.9*Math.exp(-k*t);tr.push(Math.max(.03,base+osc));va.push(Math.max(.05,base*1.1+.1+Math.max(0,t-26)*.006+osc*1.2))}return{tr,va}}
+function curveSVG(lr){
+  const {tr,va}=curves(lr),X=t=>46+t/40*420,Y=v=>210-clamp(v,0,2.2)/2.2*180,P=a=>a.map((v,t)=>(t?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  return `<svg class="sc" viewBox="0 0 490 250" role="img" aria-label="Conceptual training and validation loss curves"><g>${[0,1,2].map(v=>`<line class="ax" x1="46" x2="466" y1="${Y(v)}" y2="${Y(v)}"/><text x="38" y="${Y(v)+3}" text-anchor="end">${v}</text>`).join('')}${[0,10,20,30,40].map(t=>`<text x="${X(t)}" y="228" text-anchor="middle">${t}</text>`).join('')}<text x="256" y="245" text-anchor="middle">epoch</text><text x="10" y="120" transform="rotate(-90 10 120)" text-anchor="middle">loss</text></g><path d="${P(tr)}" fill="none" stroke="var(--c0)" stroke-width="2.5"/><path d="${P(va)}" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="${X(40)}" cy="${Y(tr[40])}" r="4" fill="var(--c0)"/><circle cx="${X(40)}" cy="${Y(va[40])}" r="4" fill="var(--c1)"/><g font-size="11"><line x1="300" x2="326" y1="20" y2="20" stroke="var(--c0)" stroke-width="3"/><text x="332" y="24">training</text><line x1="392" x2="418" y1="20" y2="20" stroke="var(--c1)" stroke-width="3" stroke-dasharray="6 4"/><text x="424" y="24">validation</text></g></svg>`;
+}
+function trBars(p){const pr=probs(TR.dis,.6),rest=pr.slice(1),sum=rest.reduce((a,x)=>a+x[1],0),pp=[[pr[0][0],p],...rest.map(([k,v])=>[k,(1-p)*v/sum])];return pp.map(([k,v],j)=>`<div class="bar"><span>${j===0?'\u2714 ':''}${D[k].name}</span><span class="t"><i style="width:${v*100}%;${j?'background:var(--muted)':''}"></i></span><b>${(v*100).toFixed(0)}%</b></div>`).join('')}
+function trVis(i){
+  const d=TR.dis,mini=(x,s=9,st='')=>`<div class="thumb" style="${st}">${dthumb(x,.6,s)}</div>`;
+  if(i===0)return {h:`<div class="grid g3" style="max-width:520px">${['frogeye','healthy','bacterial_blight','rust','downy','potassium'].map((x,j)=>mini(x,j+2)).join('')}</div>`,t:'Images come from verified datasets. The very first thing we do is decide the train, validation and test split by plant, never by single image.'};
+  if(i===1)return {h:`<svg viewBox="0 0 560 230" role="img" aria-label="Resize and normalize"><rect x="10" y="30" width="230" height="172" rx="6" fill="#d8e8cc" stroke="var(--line)"/><svg x="60" y="34" width="130" height="164" viewBox="-6 0 212 240">${leafG(d,.6,9).g}</svg><text x="125" y="20" text-anchor="middle" font-size="12" fill="var(--muted)">original, e.g. 4000 × 3000</text><path d="M260 116h50" stroke="var(--accent)" stroke-width="3"/><path d="M304 106l12 10-12 10" fill="none" stroke="var(--accent)" stroke-width="3"/><rect x="330" y="46" width="140" height="140" rx="6" fill="#d8e8cc" stroke="var(--line)"/><svg x="340" y="50" width="120" height="132" viewBox="-6 0 212 240">${leafG(d,.6,9).g}</svg><text x="400" y="30" text-anchor="middle" font-size="12" fill="var(--muted)">224 × 224</text><text x="400" y="212" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="monospace">x′ = (x − μ) / σ</text></svg>`,t:'Images are resized to a fixed size (224 × 224 to begin with), then normalized so pixel values have a standard range. Bad images are inspected and removed.'};
+  if(i===2){const a=TR.aug,tf=`${a.rot?'rotate(14deg) ':''}${a.flip?'scaleX(-1) ':''}${a.crop?'scale(1.35)':''}`,fl=a.bright?'brightness(1.25)':'';
+    return {h:`<div class="row" style="gap:20px;align-items:center"><div style="width:150px"><div class="thumb">${dthumb(d,.6,9)}</div><p class="cap">Original</p></div><span style="font-size:1.6rem;color:var(--accent)">→</span><div style="width:150px"><div class="thumb" style="overflow:hidden"><div style="transform:${tf||'none'};filter:${fl||'none'};transition:all .4s">${dthumb(d,.6,9)}</div></div><p class="cap">Augmented</p></div></div><div class="row" style="margin-top:12px;gap:16px">${[['rot','Rotate'],['flip','Flip'],['bright','Brightness'],['crop','Zoom crop']].map(([k,l])=>`<label class="opt"><input type="checkbox" data-aug="${k}" ${a[k]?'checked':''}> ${l}</label>`).join('')}</div>`,t:'Augmentation shows the model controlled variations of each image, so it learns the disease and not the exact pose or exposure. Choices must respect biology: a lesion must stay a lesion.'}}
+  if(i===3)return {h:`<div class="grid g4" style="max-width:640px">${[['Original',''],['Edges','fEdge'],['Red channel','fRed'],['Lesion contrast','fLesion']].map(([l,f])=>`<div><div class="thumb" style="${f?`filter:url(#${f})`:''}">${dthumb(d,.6,9)}</div><p class="cap">${l}</p></div>`).join('')}</div>`,t:'Early layers respond to simple cues such as edges and colour. These four views are hand-made analogies. A real CNN or ViT learns its own features, layer after layer, up to whole-lesion patterns.'};
+  if(i===4){const p=TR.p;
+    return {h:`<div id="trBars" style="display:flex;flex-direction:column;gap:8px;max-width:520px">${trBars(p)}</div><label class="opt" style="margin-top:12px;max-width:520px"><span>Probability given to the true class</span><input id="trP" type="range" min=".02" max=".98" step=".01" value="${p}"></label>
+    <div class="row" style="margin-top:8px;gap:12px"><div class="tile"><span class="eyebrow">Loss for this image</span><b id="trLoss">${(-Math.log(p)).toFixed(2)}</b></div><div class="tile" style="flex:1;min-width:260px"><span class="eyebrow">Cross-entropy</span><p class="mono" style="margin-top:4px" id="trF">L = \u2212\u03a3 y<sub>c</sub> \u00b7 log(p<sub>c</sub>) = \u2212log(${p.toFixed(2)})</p><span class="eyebrow" style="display:block;margin-top:8px">Update</span><p class="mono">\u03b8<sub>t+1</sub> = \u03b8<sub>t</sub> \u2212 \u03b7 \u2207<sub>\u03b8</sub>L</p></div></div>`,t:'Drag the slider: the more probability the model gives the true class, the smaller the loss. Gradient descent then nudges every weight \u03b8 by a small step \u03b7 against the gradient to make that loss smaller.'}}
+  return {h:`<div class="row" style="align-items:center;justify-content:space-between;max-width:520px"><label class="opt" style="flex:1;min-width:240px"><span>Learning rate</span><input id="trLr" type="range" min="0" max="1" step=".01" value="${TR.lr}"></label><span class="badge ${TR.lr>.75?'b-bad':TR.lr<.15?'b-illus':'b-ok'}" id="trLrL">${TR.lr>.75?'Too high: loss bounces':TR.lr<.15?'Too low: learns slowly':'Reasonable'}</span></div><div style="max-width:520px;margin-top:10px" id="trCurve">${curveSVG(TR.lr)}</div><div class="row" style="margin-top:8px">${B.concept()}<span class="badge b-ok">Checkpoint saved when validation loss improves</span></div>`,t:'Training loss falls as the model fits the training images. Validation loss shows how it does on unseen images. When they separate, the model is overfitting. The best checkpoint is kept. These curves are conceptual and will be replaced by real experiment logs.'};
+}
+Z.train=()=>TR_STEPS.map((s,i)=>({t:`Stage ${i+1}. ${s[0]}`,html:`<div style="padding:10px">${trVis(i).h.replace(/<input[^>]*>/g,'')}</div>`,text:trVis(i).t}));
+function sTraining(){return `<div class="sechead"><span class="eyebrow">Menu 07</span><h2>Training laboratory</h2><p class="lede">Follow one leaf image through six stages of learning. Step with Next, or press Play. Some stages have controls to play with.</p></div>
+  <div class="block"><div class="row" style="align-items:center"><span class="eyebrow">Leaf image</span><div class="tabs" id="trDis">${['frogeye','healthy','bacterial_blight','rust'].map(x=>`<button data-d="${x}" class="${x===TR.dis?'on':''}">${D[x].name}</button>`).join('')}</div></div>
+   <div class="flow" id="trFlow"></div><div class="card" id="trCard"></div></div>
+  <div class="block"><h3>Tools used</h3><div class="tabs">${['PyTorch','torchvision','timm','NumPy','scikit-learn','Matplotlib','Weights & Biases'].map(t=>`<span class="chip">${t}</span>`).join('')}</div></div>
+  <div class="callout key"><div>The loss animation will use <b>real experiment logs</b> once training begins. Until then every curve here is ${B.concept()}.</div></div>`}
+function trRender(){
+  $('#trFlow').innerHTML=TR_STEPS.map((s,i)=>`<button data-s="${i}" class="${i===TR.s?'on':i<TR.s?'past':''}"><span>STAGE ${i+1}</span><b>${s[0]}</b><span style="font-family:var(--f-body);font-size:.74rem">${s[1]}</span></button>`).join('');
+  const v=trVis(TR.s);
+  $('#trCard').innerHTML=`<div class="fig art" data-zoom="train" tabindex="0" role="button" style="padding:18px"><span class="zoombadge">Enlarge</span><div>${v.h}</div></div><p style="margin-top:14px;max-width:70ch">${v.t}</p><div class="row" style="margin-top:12px"><button class="btn sm" data-tp="-1" ${TR.s===0?'disabled':''}>Back</button><button class="btn sm solid" data-tp="1" ${TR.s===5?'disabled':''}>Next step</button><button class="btn sm" id="trPlay">${TR.timer?'Pause':'Play all'}</button></div>`;
+}
+function initTraining(){trRender();
+  const c=$('#sec-training');
+  c.addEventListener('click',e=>{let b;
+    if(b=e.target.closest('[data-s]')){TR.s=+b.dataset.s;trRender()}
+    else if(b=e.target.closest('[data-tp]')){TR.s=clamp(TR.s+ +b.dataset.tp,0,5);trRender()}
+    else if(b=e.target.closest('#trDis [data-d]')){TR.dis=b.dataset.d;$$('#trDis button').forEach(x=>x.classList.toggle('on',x===b));trRender()}
+    else if(e.target.closest('#trPlay')){if(TR.timer){clearInterval(TR.timer);TR.timer=null}else{TR.s=0;TR.timer=setInterval(()=>{if(TR.s>=5){clearInterval(TR.timer);TR.timer=null}else TR.s++;trRender()},2600)}trRender()}});
+  c.addEventListener('change',e=>{const k=e.target.dataset.aug;if(k){TR.aug[k]=e.target.checked;trRender()}});
+  c.addEventListener('input',e=>{
+    if(e.target.id==='trP'){TR.p=+e.target.value;$('#trLoss').textContent=(-Math.log(TR.p)).toFixed(2);$('#trBars').innerHTML=trBars(TR.p);$('#trF').innerHTML='L = \u2212\u03a3 y<sub>c</sub> \u00b7 log(p<sub>c</sub>) = \u2212log('+TR.p.toFixed(2)+')'}
+    if(e.target.id==='trLr'){TR.lr=+e.target.value;$('#trCurve').innerHTML=curveSVG(TR.lr);const l=$('#trLrL');l.textContent=TR.lr>.75?'Too high: loss bounces':TR.lr<.15?'Too low: learns slowly':'Reasonable';l.className='badge '+(TR.lr>.75?'b-bad':TR.lr<.15?'b-illus':'b-ok')}});
+}
+
+/* ---------- shared scatter ---------- */
+function mkScatter(host){
+  const C=[[100,70],[225,70],[160,160]],r=rnd(77),g=()=>(r()+r()+r()-1.5)*2,src=[],tgt=[];
+  C.forEach((c,k)=>{for(let i=0;i<20;i++){src.push([k,c[0]+g()*15,c[1]+g()*13]);tgt.push([k,g()*15,g()*13])}});
+  const SH=[[62,42],[50,58],[78,26]];
+  host.innerHTML=`<svg class="sc" viewBox="0 0 340 250" role="img" aria-label="Illustrative feature space: source and target images"><line class="ax" x1="30" y1="222" x2="332" y2="222"/><line class="ax" x1="30" y1="8" x2="30" y2="222"/><text x="180" y="244" text-anchor="middle">feature dimension 1</text><text x="10" y="115" transform="rotate(-90 10 115)" text-anchor="middle">feature dimension 2</text>${src.map(([k,x,y])=>`<circle class="s c${k}f" cx="${x}" cy="${y}" r="4.4"/>`).join('')}${tgt.map(([k,dx,dy])=>`<circle class="t c${k}s" cx="${C[k][0]+dx}" cy="${C[k][1]+dy}" r="4.4"/>`).join('')}</svg>
+  <div class="legend" style="flex-direction:row;flex-wrap:wrap;gap:14px;margin-top:8px"><span><i style="border-radius:50%;background:var(--c0)"></i>Filled: source images</span><span><i style="border-radius:50%;border:2px solid var(--c0)"></i>Hollow: target images</span><span class="muted">Colours: three classes</span></div>`;
+  const ts=$$('.t',host);
+  return {update(gap,align){ts.forEach((c,i)=>{const [k,dx,dy]=tgt[i],sp=gap*1.1*(1-align*.85),sh=gap*(1-align*.9);c.style.transform=`translate(${(dx*sp+SH[k][0]*sh).toFixed(1)}px,${(dy*sp+SH[k][1]*sh).toFixed(1)}px)`})}};
+}
+
+/* ---------- 08 domain shift ---------- */
+const ENV=[
+ {id:'ctrl',n:'Controlled background',gap:.05,acc:96,f:'',note:'Plain background and even light. This looks like typical training images.'},
+ {id:'sun',n:'Bright sunlight',gap:.3,acc:88,f:'brightness(1.22) contrast(1.15) saturate(1.1)',note:'Strong highlights and hard shadows change colour and can hide lesion edges.'},
+ {id:'cloud',n:'Cloudy conditions',gap:.18,acc:91,f:'saturate(.65) brightness(.96) contrast(.88)',note:'Flat, low-contrast light. Colours look duller.'},
+ {id:'shadow',n:'Shadow and low light',gap:.5,acc:78,f:'brightness(.55) contrast(1.15)',note:'Dark images with noise. Lesions lose contrast.'},
+ {id:'rain',n:'After-rain wet foliage',gap:.42,acc:81,f:'saturate(1.2) contrast(1.12) brightness(.95)',note:'Water drops and glare mimic or hide spots.'},
+ {id:'cam',n:'Different camera',gap:.35,acc:85,f:'blur(1.3px) saturate(.85)',note:'A different sensor adds noise, softness and colour rendering.'},
+ {id:'lowres',n:'Low resolution',gap:.45,acc:80,f:'blur(2.8px) contrast(.95)',note:'Fine lesions, such as rust pustules, can vanish.'},
+ {id:'dense',n:'Dense field background',gap:.7,acc:68,f:'',note:'Other leaves, soil and weeds fill the frame. The biggest change here.'}];
+function envScene(id){
+  if(id==='dense')return fieldScene();
+  const lf=leafG('frogeye',.6,17),bg={ctrl:'#e8e8e2',sun:'#9bbf63',cloud:'#8aa078',shadow:'#5d7648',rain:'#7aa05c',cam:'#8fb269',lowres:'#8fb269'}[id];
+  let ex='';
+  if(id==='sun')ex='<polygon points="0,0 175,0 95,190 0,190" fill="#0b1a0f" opacity=".38"/>';
+  if(id==='rain'){const r=rnd(8);for(let i=0;i<16;i++){const x=95+r()*110,y=20+r()*150,s=2+r()*3.5;ex+=`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s*1.2}" fill="#fff" opacity=".35" stroke="#fff" stroke-opacity=".7"/><circle cx="${x-s*.3}" cy="${y-s*.4}" r="${s*.3}" fill="#fff"/>`}}
+  if(id==='cam')ex='<rect width="300" height="190" filter="url(#fNoise)"/>';
+  return `<svg viewBox="0 0 300 190" role="img" aria-label="Schematic leaf in ${id} conditions"><rect width="300" height="190" fill="${bg}"/><g transform="translate(88 4) scale(.76)">${lf.g}</g>${ex}</svg>`;
+}
+const SH={env:'sun',sc:null};
+function sShift(){return `<div class="sechead"><span class="eyebrow">Menu 08 · Central demonstration</span><h2>Same model, different environments</h2><p class="lede">Choose how the photo is taken. The leaf and the disease stay the same, but the image, and the model's view of it, change.</p></div>
+  <div class="callout warn"><div><b>Image domain shift is not biological climate change.</b> Here we change how a photo looks: light, camera, background and resolution. A brightness change does not simulate how weather changes a disease. That needs long-term, expert-verified data.</div></div>
+  <div class="block"><div class="tabs" id="envTabs">${ENV.map(e=>`<button data-e="${e.id}" class="${e.id===SH.env?'on':''}">${e.n}</button>`).join('')}</div>
+   <div class="split even" id="shBody"></div></div>
+  <div class="block"><h3>What happens?</h3><div class="grid g4">${[['Image distributions differ','Pixels and statistics no longer match training.'],['Features may shift','Target points drift away from source clusters.'],['Confidence can mislead','The model may be sure and wrong.'],['Accuracy may decline','Measured later, not assumed.']].map(c=>`<div class="card"><h4>${c[0]}</h4><p class="small muted" style="margin-top:6px">${c[1]}</p></div>`).join('')}</div></div>
+  <div class="callout note"><div>Later, real PCA, t-SNE or UMAP plots of model embeddings will replace the illustrative scatter here, and the accuracy bars will come from measured runs.</div></div>`}
+function shRender(){
+  const e=ENV.find(x=>x.id===SH.env);
+  Z.shift=()=>[{t:'Source domain: controlled',html:`<div class="sceneBox">${envScene('ctrl')}</div>`,text:'The model learns here. Plain background, steady light.'},{t:'Target domain: '+e.n,html:`<div class="sceneBox" style="filter:${e.f||'none'}">${envScene(e.id)}</div>`,text:e.note},{t:'What the model sees',html:`<div style="padding:12px"><div class="tile"><span class="eyebrow">Illustrative accuracy</span><b>${e.acc}% on target vs 96% on source</b></div></div>`,text:'Same leaf, same disease, same model. Only the acquisition environment changed. Numbers are illustrative.'}];
+  $('#shBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><div class="row" style="gap:14px"><div style="flex:1;min-width:200px"><span class="eyebrow">Source domain · controlled</span><div class="fig art" data-zoom="shift" tabindex="0" role="button" style="padding:6px;margin-top:6px"><span class="zoombadge">Enlarge</span><div class="sceneBox">${envScene('ctrl')}</div></div></div>
+   <div style="flex:1;min-width:200px"><span class="eyebrow">Target domain · ${e.n}</span><div class="fig art" data-zoom="shift" tabindex="0" role="button" style="padding:6px;margin-top:6px"><span class="zoombadge">Enlarge</span><div class="sceneBox" style="filter:${e.f||'none'}">${envScene(e.id)}</div></div></div></div>
+   <p>${e.note}</p>
+   <div class="card"><div class="row" style="align-items:center;justify-content:space-between"><b>Model accuracy</b>${B.illus()}</div>
+   <div class="bar" style="margin-top:10px"><span>Source holdout</span><span class="t"><i style="width:96%"></i></span><b>96%</b></div><div class="bar" style="margin-top:8px"><span>Target: ${e.n.split(' ')[0]}</span><span class="t"><i style="width:${e.acc}%;background:${e.acc<80?'var(--bad)':e.acc<90?'var(--warn)':'var(--accent)'}"></i></span><b>${e.acc}%</b></div><p class="cap">Made-up numbers to show the idea. Not measured results.</p></div></div>
+   <div><h4>The model's internal view</h4><p class="small muted" style="margin:4px 0 10px">Each dot is one image as the model represents it. Hollow dots are target images.</p><div id="scHost"></div><label class="opt" style="margin-top:10px"><span>Domain gap</span><span class="mono" id="gapV">${e.gap.toFixed(2)}</span></label></div>`;
+  SH.sc=mkScatter($('#scHost'));requestAnimationFrame(()=>{SH.sc.update(0,0);requestAnimationFrame(()=>SH.sc.update(e.gap,0))});
+}
+function initShift(){shRender();$('#envTabs').addEventListener('click',b=>{const x=b.target.closest('[data-e]');if(x){SH.env=x.dataset.e;$$('#envTabs button').forEach(y=>y.classList.toggle('on',y===x));shRender()}})}
+
+/* ---------- 09 adaptation ---------- */
+const SCN={
+ A:{n:'Scenario A · Source-only',al:0,lead:'The baseline. Train on labelled source images, test on unseen target images, never adapt.',
+  rows:[['Data used','Labelled source images'],['Labels available','Source labels only'],['Parameters that change','All, during source training. None afterwards.'],['Loss applied','Cross-entropy on source'],['What happens to embeddings','Target embeddings stay shifted from source clusters'],['Metric measured','Target holdout accuracy, macro F1']],
+  steps:['Train on labelled source images.','Freeze the model.','Predict on target images.','Measure the drop. This is the baseline gap.']},
+ B:{n:'Scenario B · Unsupervised domain adaptation',al:.85,lead:'Use labelled source data and unlabelled target images together during training so features become domain-invariant.',
+  rows:[['Data used','Labelled source + unlabelled target images'],['Labels available','Source labels only'],['Parameters that change','Feature extractor and classifier, during training'],['Loss applied','Cross-entropy + an alignment term (for example adversarial, MMD or contrastive)'],['What happens to embeddings','Source and target clusters are pulled together'],['Metric measured','Target holdout accuracy and adaptation gain']],
+  steps:['Collect unlabelled target images, kept separate from the target test set.','Train on source labels while aligning source and target features.','Evaluate on the held-out target test set.','Compare with Scenario A to get the adaptation gain.']},
+ C:{n:'Scenario C · Test-time adaptation',al:.5,lead:'Start from a pretrained model, receive unlabelled target images at inference, and adapt selected parameters on the fly.',
+  rows:[['Data used','Pretrained model + a stream of unlabelled target images'],['Labels available','None'],['Parameters that change','A selected subset, for example normalization layers'],['Loss applied','Entropy minimization with confidence filtering, plus instance-level learning'],['What happens to embeddings','Partly corrected, depending on batch and stability'],['Metric measured','Target accuracy, calibration (ECE), stability over time']],
+  steps:['Load the pretrained source model.','Receive a batch of target images with no labels.','Update the chosen parameters using only confident predictions.','Predict. Monitor for collapse and compare accuracy with Scenario A.']}};
+const AD={k:'A',h:.9};
+function entropyBox(){const c=AD.h,o=(1-c)/2,ps=[c,o,o],H=-ps.reduce((a,p)=>a+(p>0?p*Math.log(p):0),0);return `<div style="display:flex;flex-direction:column;gap:8px;max-width:420px">${ps.map((p,i)=>`<div class="bar"><span>Class ${i+1}</span><span class="t"><i style="width:${p*100}%"></i></span><b>${(p*100).toFixed(0)}%</b></div>`).join('')}</div><p class="mono" style="margin-top:8px">H = −Σ p log p = <b>${H.toFixed(2)}</b> ${H<.4?'(very sure)':H>.9?'(very unsure)':''}</p>`}
+function sAdapt(){return `<div class="sechead"><span class="eyebrow">Menu 09 · Where the contribution may emerge</span><h2>Domain adaptation laboratory</h2><p class="lede">Three different ways to deal with a new environment. Ordinary fine-tuning, unsupervised domain adaptation and test-time adaptation are not interchangeable.</p></div>
+  <div class="block"><div class="tabs" id="adTabs">${Object.entries(SCN).map(([k,s])=>`<button data-k="${k}" class="${k===AD.k?'on':''}">${s.n}</button>`).join('')}</div><div id="adBody"></div></div>
+  <div class="block"><h3>Test-time adaptation, hands on</h3><p class="muted">TTA often minimizes entropy, a measure of how unsure the model is. Slide the confidence and watch entropy fall.</p><div class="card"><label class="opt" style="max-width:420px"><span>Top-class confidence</span><input id="enH" type="range" min=".34" max=".99" step=".01" value="${AD.h}"></label><div id="enOut" style="margin-top:12px">${entropyBox()}</div>${callout('warn','<b>Low entropy is not the same as correct.</b> A model can become confidently wrong, or collapse to predicting one class for everything. We add confidence filtering, safeguards against collapse, and we always check real target accuracy.')}</div></div>
+  <div class="callout key"><div><b>Candidate contribution.</b> Reliability-aware, instance-level adaptation under a clearly defined cross-domain protocol. Whether it helps is decided by experiments E3 to E6, including negative results.</div></div>`}
+function adRender(){const s=SCN[AD.k];
+  Z.adapt=()=>s.steps.map((t,i)=>({t:`${s.n} · step ${i+1}`,html:`<div style="padding:24px;font:600 1.4rem/1.35 var(--f-display);color:var(--forest)">${t}</div>`,text:i===s.steps.length-1?'End of the flow. Press Start over to see it again.':'Next step shows what happens next.'}));
+  $('#adBody').innerHTML=`<div class="split"><div style="display:flex;flex-direction:column;gap:14px"><p class="lede" style="font-size:1.05rem">${s.lead}</p>${tbl(['Question','Answer'],s.rows.map(r=>[`<b>${r[0]}</b>`,r[1]]))}<div class="row"><button class="btn sm" data-zoom="adapt" data-nozoom id="adWalk">Walk through the steps</button></div></div>
+   <div><h4>Embeddings: target vs source</h4><div id="adSc" style="margin-top:8px"></div><div class="row" style="margin-top:8px;align-items:center">${B.illus()}<button class="btn sm" id="adPlay">Replay</button></div></div></div>`;
+  AD.sc=mkScatter($('#adSc'));requestAnimationFrame(()=>{AD.sc.update(.7,0);requestAnimationFrame(()=>AD.sc.update(.7,s.al))});
+}
+function initAdapt(){adRender();const c=$('#sec-adapt');
+  c.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-k]')){AD.k=b.dataset.k;$$('#adTabs button').forEach(x=>x.classList.toggle('on',x===b));adRender()}else if(e.target.closest('#adWalk'))openLB('adapt');else if(e.target.closest('#adPlay')){AD.sc.update(.7,0);setTimeout(()=>AD.sc.update(.7,SCN[AD.k].al),60)}});
+  c.addEventListener('input',e=>{if(e.target.id==='enH'){AD.h=+e.target.value;$('#enOut').innerHTML=entropyBox()}});
+}
+
+/* ---------- 10 prediction ---------- */
+const PRED={s:0,view:'orig',ood:false};
+const PSTEPS=[['Upload a photograph','A person or a field robot supplies one soybean leaf image.'],['Validate image quality','Check resolution, brightness and blur before trusting anything.'],['Preprocess','Resize and normalize exactly as in training.'],['Run the model','Pass the image through the trained network.'],['Disease probabilities','A probability for every supported class.'],['Uncertainty and reliability','Calibrated confidence and an estimate of how far the image is from training data.'],['Explainability','Grad-CAM or attention maps show where the model looked.'],['Domain warning','If the image is outside the validated domain, say so clearly.']];
+function sPredict(){return `<div class="sechead"><span class="eyebrow">Menu 10</span><h2>Prediction and explainability</h2><p class="lede">How the finished system will handle one image. Step 2 is already real: upload a photo below and the page checks its quality.</p></div>
+  <div class="block"><div class="flow" id="pFlow">${PSTEPS.map((s,i)=>`<button data-ps="${i}" class="${i===PRED.s?'on':i<PRED.s?'past':''}"><span>STEP ${i+1}</span><b>${s[0]}</b></button>`).join('')}</div><div class="mm-note" id="pNote"><b>${PSTEPS[0][0]}.</b> ${PSTEPS[0][1]}</div></div>
+  <div class="split"><div class="block"><div class="row" style="justify-content:space-between;align-items:center"><h3>Example prediction card</h3>${B.illus()}</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="tabs" id="pView">${[['orig','Original'],['heat','Attention heat'],['grid','Patch grid']].map(([k,l])=>`<button data-v="${k}" class="${k===PRED.view?'on':''}">${l}</button>`).join('')}</div><div id="pFig"></div>
+     <div><span class="eyebrow">Predicted class · hypothetical</span><div style="font:700 2.1rem var(--f-display);color:var(--forest)">Frogeye leaf spot <span style="color:var(--accent)">87.4%</span></div><p class="cap">Placeholder, not verified model confidence.</p></div>
+     ${[['Healthy',5.4],['Brown spot',4.2],['Bacterial blight',3.0]].map(([k,v])=>`<div class="bar"><span>${k}</span><span class="t"><i style="width:${v}%;background:var(--muted)"></i></span><b>${v}%</b></div>`).join('')}
+     <label class="opt"><input type="checkbox" id="pOod"> Simulate an image outside the validated domain</label><div id="pWarn"></div></div></div>
+   <div class="block"><h3>Check your own photo</h3><p class="muted">Runs in your browser. The image is not uploaded anywhere.</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><label class="btn solid" for="pFile" style="align-self:flex-start">Choose a leaf photo</label><input id="pFile" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"><div id="pQc" class="muted small">Pick a photo to see resolution, brightness, blur and leaf visibility checks.</div></div>
+    ${callout('note','Simple heuristics with placeholder thresholds. The prediction step is not connected yet. Real inference arrives in version 3, after models are trained.')}
+    <h4>Explainability toolbox</h4>${fold('Grad-CAM','<p>Highlights image regions that most increase a class score, using gradients from the last convolutional layer.</p>')}${fold('Attention maps','<p>For Vision Transformers, shows how strongly patches attend to each other.</p>')}${fold('Confidence calibration','<p>Checks whether "80% confident" is right about 80% of the time. Measured with Expected Calibration Error.</p>')}${fold('Out-of-distribution detection','<p>Flags images unlike the training data so the system can warn instead of guess.</p>')}
+    ${callout('warn','Attention heatmaps are not definitive causal explanations of a prediction.')}</div></div>`}
+function pRender(){
+  const lf=leafG('frogeye',.65,9);let ex='';
+  if(PRED.view==='heat'){ex=`<defs><radialGradient id="ph"><stop offset="0" stop-color="#ff2d1a" stop-opacity=".85"/><stop offset=".5" stop-color="#ffb21a" stop-opacity=".5"/><stop offset="1" stop-color="#ffe01a" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#c${lf.id})">${lf.C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*1.9}" fill="url(#ph)"/>`).join('')}</g>`}
+  if(PRED.view==='grid')ex=`<g clip-path="url(#c${lf.id})">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${-6+i*30} 0V240M-6 ${i*30}H206" stroke="#fff" stroke-width="1.2" opacity=".8"/>`).join('')}</g>`;
+  $('#pFig').innerHTML=`<div class="fig art" style="max-width:340px;margin:0 auto"><svg viewBox="-6 0 212 240">${lf.g}${ex}</svg></div>`;
+  $('#pWarn').innerHTML=PRED.ood?callout('warn','<b>Outside the validated domain.</b> This image is unlike the data the model was validated on. Treat any prediction as unreliable and ask an expert.'):callout('key','<b>Within the validated domain.</b> Prediction shown with its uncertainty.');
+}
+function qc(img,name){
+  const W=img.naturalWidth,H=img.naturalHeight,s=Math.min(1,256/Math.max(W,H)),w=Math.max(8,Math.round(W*s)),h=Math.max(8,Math.round(H*s)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let sum=0,gr=0;
+  for(let i=0;i<w*h;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];g[i]=.299*r+.587*gg+.114*b;sum+=g[i];if(gg>r*1.05&&gg>b*1.05)gr++}
+  const mean=sum/(w*h);let lv=0,n=0,m=0,m2=0;for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const i=y*w+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];n++;m+=l;m2+=l*l}
+  lv=m2/n-(m/n)*(m/n);const gf=gr/(w*h);
+  const row=(k,v,ok,msg)=>`<tr><td><b>${k}</b></td><td class="mono">${v}</td><td>${badge(ok?'ok':'illus',ok?'Pass':'Check')} ${msg}</td></tr>`;
+  return `<div class="row" style="gap:14px;align-items:flex-start"><div class="thumb" style="width:120px;flex:none"><img src="${img.src}" alt="Your photo" style="display:block;width:100%"></div><div class="tw" style="flex:1;min-width:260px"><table><tbody>${row('Resolution',W+' × '+H,Math.min(W,H)>=224,Math.min(W,H)>=224?'Large enough for 224 × 224 input.':'Smaller than the model input.')}${row('Brightness',mean.toFixed(0)+' / 255',mean>55&&mean<205,mean<=55?'Very dark.':mean>=205?'Very bright.':'Reasonable exposure.')}${row('Sharpness',lv.toFixed(0),lv>80,lv>80?'Edges look sharp.':'May be blurred.')}${row('Green area',(gf*100).toFixed(0)+'%',gf>.15,gf>.15?'A leaf appears to fill part of the frame.':'Little green found. Is a leaf visible?')}</tbody></table></div></div>`;
+}
+function initPredict(){pRender();const c=$('#sec-predict');
+  c.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-ps]')){PRED.s=+b.dataset.ps;$$('#pFlow button').forEach((x,i)=>{x.classList.toggle('on',i===PRED.s);x.classList.toggle('past',i<PRED.s)});$('#pNote').innerHTML=`<b>${PSTEPS[PRED.s][0]}.</b> ${PSTEPS[PRED.s][1]}`}
+    else if(b=e.target.closest('[data-v]')){PRED.view=b.dataset.v;$$('#pView button').forEach(x=>x.classList.toggle('on',x===b));pRender()}});
+  c.addEventListener('change',e=>{
+    if(e.target.id==='pOod'){PRED.ood=e.target.checked;pRender()}
+    if(e.target.id==='pFile'&&e.target.files[0]){const f=e.target.files[0],u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{$('#pQc').innerHTML=qc(im,f.name)}catch(err){$('#pQc').textContent='Could not read this image.'}};im.onerror=()=>{$('#pQc').textContent='Could not open that file as an image.'};im.src=u}});
+}
+
+/* ---------- 11 research and novelty ---------- */
+function sNovelty(){
+  const tree={l:'Candidate hypothesis',open:true,note:'A reliability-aware, instance-level domain adaptation framework combining complementary CNN and Vision Transformer representations can improve cross-environment soybean disease recognition, particularly when the target environment has unlabelled images and different acquisition conditions. These are candidate contributions, not established novelties.',c:[
+   {l:'1 · Cross-dataset generalization',note:'Evaluate across Indian SoyNet and other compatible soybean datasets.',c:[{l:'Shared-label protocol',note:'Must be defined before any cross-dataset disease claim.'},{l:'Within-dataset shift',note:'Use camera, background, session or location metadata.'}]},
+   {l:'2 · Hybrid features',note:'Investigate complementary CNN and ViT features rather than assuming one is better.',c:[{l:'Fusion vs single model',note:'Ablations 1 to 3.'}]},
+   {l:'3 · Selective test-time adaptation',note:'Adapt only appropriate parameters using unlabelled target images.',c:[{l:'Confidence filtering',note:'Update only on confident predictions.'},{l:'Collapse safeguards',note:'Monitor for one-class predictions.'}]},
+   {l:'4 · Uncertainty-aware prediction',note:'Investigate whether calibration and uncertainty estimation can flag unreliable predictions.',c:[{l:'ECE and AUROC',note:'Measured on target data.'}]}]};
+  const QA=[['Why soybean specifically?','Agricultural relevance and the availability of Indian soybean field data.'],['What is the actual problem?','Domain shift: performance degrades when images come from a different environment.'],['Why not just use a CNN?','We compare CNN and ViT experimentally rather than assume a transformer is better.'],['What is novel?','A candidate contribution: reliability-aware adaptation under a clearly defined cross-domain protocol. It is confirmed only after the literature review and experiments.'],['Why use two datasets?','To study differences across collection environments, after label compatibility checks.'],['What is TTA?','Adapting a pretrained model with unlabelled data at test time.'],['How will you measure success?','Macro F1, target-domain performance, calibration, adaptation gain and statistical analysis.'],['What if adaptation does not improve accuracy?','Analyse negative results, failure conditions and adaptation instability. A clear negative result is still a finding.'],['What is the final outcome?','A reproducible research framework, experiments and a potential publication.']];
+  return `<div class="sechead"><span class="eyebrow">Menu 11</span><h2>Research and novelty</h2><p class="lede">What already exists, where the gap may be, and how we will prove a contribution instead of assuming one.</p></div>
+  <div class="block"><h3>What already exists</h3>${tbl(['Existing work','What it establishes','Implication for us'],[['<b>SoyNet</b> (2023)','Indian soybean field images, healthy and diseased','We can build on an existing Indian dataset'],['<b>ASDID</b> (2022)','9,981 soybean images in eight categories','A multiclass research benchmark'],['<b>Leaf-Bridge</b> (2026)','Unsupervised domain generalization for soybean disease identification','Domain generalization alone is not new'],['<b>Multi-scale soybean research</b> (2026)','Cross-domain leaf and UAV classification with supervised contrastive learning','We must distinguish our method from existing cross-scale approaches']])}
+   ${callout('warn','This is the section a professor is most likely to question. We stay honest about what exists, and say we are running a systematic literature review before claiming a new algorithm.')}</div>
+  <div class="block"><h3>Hypothesis and its four parts</h3>${mm(tree)}</div>
+  <div class="block"><h3>How novelty will be established</h3><div class="flow" id="novFlow">${[['Systematic literature review','Read each paper’s dataset, architecture, adaptation method and limitations.'],['Comparison matrix','Fill the table below from the actual papers, not assumptions.'],['Controlled experiments','Same label protocol and non-overlapping evaluation images for every method.'],['Claim only what is shown','State the contribution that the evidence supports, negative results included.']].map((s,i)=>`<button data-n="${i}" class="${i?'':'on'}"><span>STEP ${i+1}</span><b>${s[0]}</b></button>`).join('')}</div><div class="mm-note" id="novNote"><b>Systematic literature review.</b> Read each paper’s dataset, architecture, adaptation method and limitations.</div></div>
+  <div class="block"><h3>Literature comparison matrix</h3>${tbl(['Paper','Dataset','Architecture','Adaptation','Limitation to investigate'],[['SoyNet','Indian soybean','Dataset paper','No proposed DA method','Binary labels'],['ASDID','Auburn soybean','Dataset paper','No proposed DA method','Different geographic domain'],['Leaf-Bridge','Soybean','Verify original method','Unsupervised generalization','Compare its exact protocol'],['<b>Our proposed work</b>','Multiple soybean sources','CNN + ViT candidates','Instance-level / TTA candidates','To be established experimentally']])}
+   <p class="cap">The last column must come from actual paper analysis. Entries marked "verify" are not yet checked.</p></div>
+  <div class="block"><h3>Questions a professor may ask</h3>${QA.map((q,i)=>fold(q[0],`<p>${q[1]}</p>`,i===3)).join('')}</div>
+  <div class="block"><h3>Three things to emphasize</h3><div class="grid g3">${[['Not just another classifier','The focus is reliable generalization across changing environments.'],['Gap before claim','Existing soybean domain adaptation and generalization work is compared carefully first.'],['Evidence for every claim','No artificial results, and no assumption that more architectures means better performance.']].map(c=>`<div class="card"><h4>${c[0]}</h4><p class="small muted" style="margin-top:6px">${c[1]}</p></div>`).join('')}</div></div>
+  <div class="block">${fold('Opening pitch for the professor (about one minute)',`<p>I propose to investigate a robust AI framework for soybean leaf disease recognition, with emphasis on generalization across different agricultural environments. Deep learning for soybean disease has been studied a lot, but a model trained on images from one environment may not hold up under different lighting, backgrounds, cameras and geography.</p><p>The central problem is domain shift. I plan to compare CNN and Vision Transformer representations, test ensemble or fusion, and study domain adaptation and test-time adaptation using unlabelled target images, together with uncertainty estimation and explainability. Data come from SoyNet and ASDID, with extra compatible datasets after quality checks.</p><p>The novelty will be established through a systematic literature review and controlled comparative experiments. The expected outcome is a reproducible pipeline, a cross-domain analysis, an interactive demonstration and a manuscript, over a nine-month plan.</p>`)}</div>`;
+}
+function initNovelty(){$('#sec-novelty').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;$$('#novFlow button').forEach((x,i)=>{x.classList.toggle('on',x===b);x.classList.toggle('past',i<+b.dataset.n)});$('#novNote').innerHTML=`<b>${b.querySelector('b').textContent}.</b> ${['Read each paper’s dataset, architecture, adaptation method and limitations.','Fill the table below from the actual papers, not assumptions.','Same label protocol and non-overlapping evaluation images for every method.','State the contribution that the evidence supports, negative results included.'][+b.dataset.n]}`})}
+
+/* ---------- 12 roadmap ---------- */
+const PH=[['P0','Problem definition and literature review','Research proposal',1,1],['P1','Dataset acquisition and audit','Dataset report',1,2],['P2','Preprocessing and split design','Reproducible data pipeline',2,3],['P3','CNN baseline experiments','CNN results',3,4],['P4','ViT experiments','Transformer comparison',4,5],['P5','Ensemble and hybrid experiments','Fusion evaluation',5,6],['P6','Domain shift experiments','Cross-domain report',6,6],['P7','Domain adaptation and TTA','Adaptation results',6,7],['P8','Explainability and uncertainty','Reliability report',7,8],['P9','Ablation and statistical evaluation','Final experimental results',8,9],['P10','Paper writing and submission','Research manuscript',8,9]];
+const SKILLS=[['Programming','Python, NumPy, Pandas','Essential'],['Deep learning','PyTorch, CNN, backpropagation','Essential'],['Computer vision','Image processing, augmentation','Essential'],['Mathematics','Linear algebra, probability, calculus','Essential'],['Research','Literature review, hypothesis testing, ablation','Essential'],['Transformers','ViT, self-attention, embeddings','High'],['Domain adaptation','Contrastive learning, distribution shift, TTA','High'],['Evaluation','Statistical analysis, calibration, OOD','High'],['Visualization','Grad-CAM, UMAP, PCA','Medium'],['Deployment','FastAPI, React, model serving','Later']];
+const RISK=[['Different dataset labels','Define compatible class mappings'],['Dataset leakage','Group-aware splitting and duplicate checks'],['Limited GPU memory','Small models, mixed precision and cloud GPUs'],['Insufficient novelty','Thorough literature review before method selection'],['Poor field generalization','Independent field validation'],['Incorrect disease labels','Agricultural expert verification'],['Unstable TTA','Confidence filtering, safeguards and ablations'],['Overly complex architecture','Start with simple baselines']];
+const RS=[['Deep learning and PyTorch',[['Official PyTorch tutorials','https://pytorch.org/tutorials/'],['Stanford CS231n','https://cs231n.stanford.edu/'],['Practical Deep Learning for Coders','https://course.fast.ai/']]],['Vision Transformers',[['An Image is Worth 16x16 Words','https://arxiv.org/abs/2010.11929'],['DeiT','https://arxiv.org/abs/2012.12877'],['timm model library','https://huggingface.co/docs/timm/index']]],['Domain adaptation',[['Tent: test-time adaptation by entropy minimization','https://arxiv.org/abs/2110.01548'],['A Survey on Domain Adaptation Theory','https://arxiv.org/abs/2006.10726'],['A Survey on Domain Adaptation of Deep Learning','https://arxiv.org/abs/2103.16340']]],['Agricultural research',[['SoyNet, Indian soybean dataset paper','https://pmc.ncbi.nlm.nih.gov/articles/PMC10415694/'],['ASDID, soybean disease dataset','https://zenodo.org/records/7304859'],['Leaf-Bridge, soybean domain generalization (2026)','https://www.mdpi.com/2076-3417/16/7/3520'],['Multi-scale cross-domain soybean disease classification (2026)','https://www.nature.com/articles/s41598-026-56162-9']]],['Tracking and visualization',[['Weights & Biases','https://docs.wandb.ai/'],['Captum explainability library','https://captum.ai/'],['scikit-learn','https://scikit-learn.org/stable/']]]];
+const RM={sel:'P0',skill:'All'};
+const ck=(id,label)=>`<label class="opt"><input type="checkbox" data-ck="${id}" ${store.get('ck:'+id,false)?'checked':''}> ${label}</label>`;
+function sRoadmap(){
+  const done=PH.filter(p=>store.get('ph:'+p[0],false)).length;
+  return `<div class="sechead"><span class="eyebrow">Menu 12</span><h2>Roadmap and resources</h2><p class="lede">The nine-month plan, the evaluation design, the skills to build and the risks to watch. Ticks you make here are saved in this browser.</p></div>
+  <div class="block"><div class="row" style="justify-content:space-between;align-items:center"><h3>Nine-month execution timeline</h3><span class="mono small" id="phProg"></span></div><p class="muted">Indicative schedule from the proposal. Click a phase for its activities and deliverable, and mark it done.</p>
+   <div class="tw" style="padding:12px"><div class="gantt" id="gantt"></div></div><div class="card" id="phDetail"></div></div>
+  <div class="block"><h3>Weekly rhythm</h3><div class="row" style="align-items:center;gap:26px"><div class="donut" style="background:conic-gradient(var(--c0) 0 28.6%,var(--c1) 0 57.2%,var(--c2) 0 71.5%,var(--forest) 0 85.8%,var(--line) 0 100%)" role="img" aria-label="Weekly time split"></div><div class="legend">${[['var(--c0)','2 days','Paper reading and mathematical foundations'],['var(--c1)','2 days','Implementation and debugging'],['var(--c2)','1 day','Experiments and evaluation'],['var(--forest)','1 day','Analysis, documentation and meetings'],['var(--line)','1 day','Review, planning and buffer']].map(l=>`<span><i style="background:${l[0]}"></i><b>${l[1]}</b> · ${l[2]}</span>`).join('')}</div></div><p class="cap">Flexible, but every experiment gets recorded.</p></div>
+  <div class="block"><h3>How we will prove it works</h3>${tbl(['Experiment','Training data','Testing data','Purpose'],[['E1','Source','Source holdout','Baseline'],['E2','Source','Different source','Domain shift'],['E3','Source + adaptation data','Target holdout','UDA'],['E4','Source pretrained','Unlabelled target adaptation + target holdout','TTA'],['E5','CNN + ViT','Same target protocol','Ensemble comparison'],['E6','Proposed method','Same target protocol','Final evaluation']])}
+   <div class="grid g2">${fold('Evaluation metrics',ul(['Accuracy','Macro precision, recall and F1','Per-class recall','AUROC','Expected Calibration Error','Inference latency','Domain adaptation gain','Computational overhead']),true)}${fold('Ablation studies',`<div style="display:flex;flex-direction:column;gap:8px">${['CNN alone','ViT alone','CNN + ViT fusion','Without instance-level discrimination','Without TTA','Without confidence filtering','Full proposed approach'].map((a,i)=>ck('ab'+i,a)).join('')}</div>`,true)}</div>
+   ${callout('note','All experiments use compatible labels and non-overlapping evaluation images. Target adaptation data and target evaluation data stay separate.')}</div>
+  <div class="block"><h3>Skills to build</h3><div class="tabs" id="skTabs">${['All','Essential','High','Medium','Later'].map(k=>`<button data-sk="${k}" class="${k==='All'?'on':''}">${k}</button>`).join('')}</div><div id="skOut"></div></div>
+  <div class="block"><h3>Learning resources</h3>${RS.map((g,i)=>fold(g[0],`<ul class="dots">${g[1].map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener" style="color:var(--info)">${l[0]}</a></li>`).join('')}</ul>`,i===0)).join('')}</div>
+  <div class="block"><h3>Hardware and software</h3><p class="muted">Planned around about 4 GB of GPU memory, so the setup stays lightweight. Large transformers are not trained from scratch.</p>${tbl(['Requirement','Proposed choice'],[['Language and framework','Python, PyTorch'],['CNN models','ResNet18, EfficientNet-B0'],['Transformer','DeiT-Tiny or a small ViT'],['Resolution and batch','224 × 224 initially, batch 4 to 8'],['Precision','FP16 mixed precision where supported'],['More GPU','Kaggle or Colab'],['Tracking','Weights & Biases, JSON, CSV and checkpoint files'],['Explainability and plots','Captum, Grad-CAM, Matplotlib, Plotly'],['Application','React + TypeScript frontend, FastAPI backend']])}</div>
+  <div class="block"><h3>Risks and how we handle them</h3>${RISK.map(r=>fold(r[0],`<p><b>Mitigation:</b> ${r[1]}</p>`)).join('')}${callout('warn','Several images may show the same leaf, plant or session. Random image-level splitting can inflate results, so grouping and near-duplicate checks come first. See the leakage demo in Dataset Explorer.')}</div>
+  <div class="block"><h3>Two parallel tracks</h3><div class="split even"><div class="card"><h4>Track A · Interactive proposal application</h4><p class="small muted">First target: mentor presentation</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${['Navigation and visual design','Interactive plant explorer','Disease information and comparisons','Architecture and training animations','Environment and adaptation visuals','Proposal, literature and roadmap'].map((t,i)=>ck('ta'+i,t)).join('')}</div></div>
+   <div class="card"><h4>Track B · Actual research execution</h4><p class="small muted">First target: reproducible baseline</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${['Read and document related research','Audit SoyNet and ASDID','Build the preprocessing pipeline','Train CNN and ViT baselines','Investigate ensemble and adaptation','Statistical evaluation and paper'].map((t,i)=>ck('tb'+i,t)).join('')}</div></div></div>
+   <p class="muted">The website must never show an experimental result that is not in the research logs.</p></div>
+  <div class="block"><h3>The application grows with the research</h3><div class="grid g3">${[['V1 · Proposal','Interactive plant, disease explorer, problem, architecture, roadmap','Before mentor presentation'],['V2 · Research','Dataset statistics, real architectures, training charts, experiment logs','During experiments'],['V3 · Demonstration','Image upload, real predictions, Grad-CAM, adaptation comparison','After models are trained']].map((v,i)=>`<div class="card" style="${i?'':'border-color:var(--accent)'}"><h4>${v[0]}</h4><p class="small" style="margin-top:6px">${v[1]}</p><p class="mono small muted" style="margin-top:8px">${v[2]}</p></div>`).join('')}</div>
+   <div class="grid g4" style="margin-top:6px">${[['Proposal diagram',B.concept()],['Training curve',B.measured()],['Disease prediction','Model-generated'],['Adaptation gain','Experimentally verified']].map(c=>`<div class="tile"><span class="eyebrow">${c[0]}</span><div style="margin-top:6px">${c[1].startsWith('<')?c[1]:badge('pending',c[1])}</div></div>`).join('')}</div></div>
+  <div class="block"><h3>Research workspace modules</h3><p class="muted">Planned private area for running the project. Experiment records are only filled in after runs happen.</p>
+   <div class="grid g3">${[['Literature manager','Paper, DOI, method, findings, limitations'],['Hypotheses','Question, hypothesis, experiment, conclusion'],['Dataset manager','Versions, labels, preprocessing'],['Experiment manager','Model, seed, configuration, results'],['Model registry','Checkpoints and versions'],['Research journal','Daily and weekly progress'],['Task manager','Pending, ongoing, completed'],['Meeting notes','Professor feedback and decisions'],['Paper manager','Figures, tables, manuscript sections']].map(m=>`<div class="card"><h4>${m[0]}</h4><p class="small muted" style="margin-top:4px">${m[1]}</p></div>`).join('')}</div>
+   <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h4 class="mono">EXP-001</h4><select id="expSt" aria-label="Experiment status">${['Planned','Running','Done'].map(s=>`<option ${store.get('exp1','Planned')===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="mono small" style="line-height:1.9;margin-top:8px">Model: ResNet18 · Dataset: ASDID · Task: multiclass classification<br>Resolution: 224×224 · Batch size: 8 · Optimizer: AdamW<br>Learning rate: 0.0001 · Random seed: 42</div><p class="cap">Results fill in only after the run. No results exist yet.</p></div></div>
+  <div class="callout key"><div><b>Milestone 0 · Mentor-ready proposal.</b> Acceptance test: a professor should understand the problem, proposed solution, candidate contribution and execution plan without reading any source code.</div></div>`;
+}
+function rmGantt(){
+  const g=$('#gantt');let h='<span></span>'+[1,2,3,4,5,6,7,8,9].map(m=>`<span class="mh">M${m}</span>`).join('');
+  PH.forEach(p=>{const d=store.get('ph:'+p[0],false);h+=`<span class="pl" title="${p[1]}">${p[0]} · ${p[1].split(' ').slice(0,2).join(' ')}</span><button class="gb ${d?'done':''} ${RM.sel===p[0]?'sel':''}" data-ph="${p[0]}" style="grid-column:${p[3]+1}/${p[4]+2}">${d?'✔ ':''}${p[0]}</button>`;});
+  g.innerHTML=h;
+  const n=PH.filter(p=>store.get('ph:'+p[0],false)).length;$('#phProg').textContent=`${n} of ${PH.length} phases done`;
+  const p=PH.find(x=>x[0]===RM.sel),d=store.get('ph:'+p[0],false);
+  $('#phDetail').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><div><span class="eyebrow">${p[0]} · months ${p[3]} to ${p[4]}</span><h4 style="font-size:1.2rem;margin-top:4px">${p[1]}</h4></div><label class="opt"><input type="checkbox" id="phDone" ${d?'checked':''}> Mark as done</label></div><p style="margin-top:8px"><b>Deliverable:</b> ${p[2]}</p>`;
+}
+function skRender(){$('#skOut').innerHTML=tbl(['Category','Skills','Priority'],SKILLS.filter(s=>RM.skill==='All'||s[2]===RM.skill).map(s=>[`<b>${s[0]}</b>`,s[1],badge(s[2]==='Essential'?'ok':s[2]==='High'?'concept':'pending',s[2])]))}
+function initRoadmap(){rmGantt();skRender();const c=$('#sec-roadmap');
+  c.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-ph]')){RM.sel=b.dataset.ph;rmGantt()}else if(b=e.target.closest('[data-sk]')){RM.skill=b.dataset.sk;$$('#skTabs button').forEach(x=>x.classList.toggle('on',x===b));skRender()}});
+  c.addEventListener('change',e=>{const t=e.target;if(t.id==='phDone'){store.set('ph:'+RM.sel,t.checked);rmGantt()}else if(t.dataset.ck){store.set('ck:'+t.dataset.ck,t.checked)}else if(t.id==='expSt')store.set('exp1',t.value)});
+}
+
+/* ---------- router and boot ---------- */
+const SECS=[
+ ['overview','01','Research Overview','Project summary and objectives',sOverview,null],
+ ['problem','02','Problem & Motivation','Agricultural challenges and domain shift',sProblem,null],
+ ['plant','03','Explore the Plant','Interactive plant and disease anatomy',sPlant,initPlant],
+ ['disease','04','Disease Intelligence','Disease classes and visual symptoms',sDisease,initDisease],
+ ['data','05','Dataset Explorer','Data sources and dataset analysis',sData,initData],
+ ['arch','06','AI Architecture','CNN, ViT and ensemble methods',sArch,initArch],
+ ['training','07','Training Laboratory','Data processing and model training',sTraining,initTraining],
+ ['shift','08','Climate & Domain Shift','Environmental variation and testing',sShift,initShift],
+ ['adapt','09','Domain Adaptation','Instance-level learning and TTA',sAdapt,initAdapt],
+ ['predict','10','Prediction & Explainability','Inference, confidence and Grad-CAM',sPredict,initPredict],
+ ['novelty','11','Research & Novelty','Literature, hypotheses and contributions',sNovelty,initNovelty],
+ ['roadmap','12','Roadmap & Resources','Milestones, skills, tools and progress',sRoadmap,initRoadmap]];
+const made={};
+function goto(id){if(location.hash.slice(1)===id)show(id);else location.hash=id;window.scrollTo(0,0)}
+function show(id){
+  const i=SECS.findIndex(s=>s[0]===id);if(i<0){id='overview'}
+  const idx=SECS.findIndex(s=>s[0]===id),S=SECS[idx];
+  if(!made[id]){const el=document.createElement('section');el.className='sec';el.id='sec-'+id;
+    el.innerHTML=S[4]()+(idx<SECS.length-1?`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:20px"><span class="muted small">Menu ${S[1]} of 12</span><button class="btn solid" data-go="${SECS[idx+1][0]}">Next: ${SECS[idx+1][2]}</button></div>`:'');
+    el.hidden=true;$('#wrap').appendChild(el);made[id]=true;if(S[5])S[5]()}
+  $$('.sec').forEach(s=>s.hidden=s.id!=='sec-'+id);
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+  $('#crumb').textContent=`${S[1]} / ${S[2]}`;
+  $('#side').classList.remove('open');window.scrollTo(0,0);
+}
+function stepSec(d){const c=SECS.findIndex(s=>s[0]===(location.hash.slice(1)||'overview')),n=clamp(c+d,0,SECS.length-1);goto(SECS[n][0])}
+function togglePresent(on){document.body.classList.toggle('present',on);$('#presentBtn').textContent=on?'Exit':'Present'}
+$('#nav').innerHTML=SECS.map(s=>`<button data-go="${s[0]}"><span class="no">${s[1]}</span><b>${s[2]}</b><i>${s[3]}</i></button>`).join('');
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+$('#presentBtn').onclick=()=>togglePresent(!document.body.classList.contains('present'));
+$('#themeBtn').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),nx=cur==='dark'?'light':'dark';r.dataset.theme=nx;store.set('theme',nx)};
+{const t=store.get('theme',null);if(t)document.documentElement.dataset.theme=t}
+addEventListener('hashchange',()=>show(location.hash.slice(1)||'overview'));
+show(location.hash.slice(1)||'overview');
+
+</script>
+
+</body></html>
